@@ -1,5 +1,4 @@
 import { weddingPlanApi } from "@/api/server/plan";
-import { getApiErrorMessage } from "@/api/error";
 import { weddingPlanQueryOptions } from "@/queries/server/plan";
 
 import { WeddingPlanCalendarPage } from "./_components/calendar-page";

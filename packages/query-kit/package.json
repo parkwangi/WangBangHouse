@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
+    "@types/node": "latest",
     "eslint": "^9.39.1",
     "typescript": "latest",
     "vitest": "^4.1.9"
