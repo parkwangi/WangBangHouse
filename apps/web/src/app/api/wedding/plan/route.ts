@@ -5,8 +5,12 @@ import {
   createWeddingScheduleItem,
   deleteWeddingScheduleItem,
   getWeddingScheduleItems,
+  updateWeddingScheduleItem,
 } from "@/server/wedding/plan";
-import { createWeddingScheduleItemSchema } from "@repo/api/wedding/plan/schema";
+import {
+  createWeddingScheduleItemSchema,
+  updateWeddingScheduleItemSchema,
+} from "@repo/api/wedding/plan/schema";
 
 export async function GET() {
   try {
@@ -27,7 +31,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const parsed = createWeddingScheduleItemSchema.safeParse(await request.json());
+  const parsed = createWeddingScheduleItemSchema.safeParse(
+    await request.json(),
+  );
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -51,7 +57,9 @@ export async function POST(request: Request) {
       {
         ok: false,
         message:
-          error instanceof Error ? error.message : "일정을 추가하지 못했습니다.",
+          error instanceof Error
+            ? error.message
+            : "일정을 추가하지 못했습니다.",
       },
       { status: 500 },
     );
@@ -84,7 +92,45 @@ export async function DELETE(request: Request) {
       {
         ok: false,
         message:
-          error instanceof Error ? error.message : "일정을 삭제하지 못했습니다.",
+          error instanceof Error
+            ? error.message
+            : "일정을 삭제하지 못했습니다.",
+      },
+      { status: 500 },
+    );
+  }
+}
+
+export async function PUT(request: Request) {
+  const parsed = updateWeddingScheduleItemSchema.safeParse(
+    await request.json(),
+  );
+
+  if (!parsed.success) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "입력값을 확인해주세요.",
+        errors: parsed.error.flatten().fieldErrors,
+      },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const scheduleItem = await updateWeddingScheduleItem(parsed.data);
+
+    revalidatePath("/wedding/plan");
+
+    return NextResponse.json({ ok: true, data: scheduleItem });
+  } catch (error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : "일정을 수정하지 못했습니다.",
       },
       { status: 500 },
     );

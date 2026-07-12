@@ -12,19 +12,8 @@ export function DashboardDesktopPage({
   setupError,
 }: DashboardDesktopPageProps) {
   return (
-    <main className="p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-normal">
-              Wedding Dashboard
-            </h1>
-            <p className="text-muted-foreground">
-              결혼 준비 현황을 한 화면에서 확인합니다.
-            </p>
-          </div>
-        </header>
-
+    <main className="p-4 md:p-6">
+      <div className="mx-auto max-w-7xl space-y-6">
         {setupError ? <SetupNotice message={setupError} /> : null}
 
         <section className="grid gap-3 md:grid-cols-4">

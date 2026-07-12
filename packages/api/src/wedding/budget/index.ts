@@ -7,6 +7,7 @@ import {
   type CreateBudgetItemInput,
 } from "@repo/api/wedding/budget/schema";
 import type { ApiActionResult } from "@repo/api/common/action-result";
+import type { BudgetItem } from "@repo/api/wedding/budget/types";
 
 export class WeddingBudgetApi {
   private client: KyInstance;
@@ -16,14 +17,29 @@ export class WeddingBudgetApi {
   }
 
   async getBudgetPageData() {
-    const result = await this.client.get("budget").json();
+    const result = await this.client.get("/api/wedding/budget").json();
 
     return weddingBudgetResponseSchema.parse(result);
   }
 
-  async createBudgetItem(input: CreateBudgetItemInput) {
+  async createBudgetItem(input: CreateBudgetItemInput, contractFile?: File) {
     const payload = createBudgetItemSchema.parse(input);
 
-    return this.client.post("budget", { json: payload }).json<ApiActionResult>();
+    if (contractFile) {
+      const formData = new FormData();
+
+      for (const [key, value] of Object.entries(payload)) {
+        if (value !== undefined) formData.set(key, String(value));
+      }
+      formData.set("contractFile", contractFile);
+
+      return this.client
+        .post("/api/wedding/budget", { body: formData })
+        .json<ApiActionResult<BudgetItem>>();
+    }
+
+    return this.client
+      .post("/api/wedding/budget", { json: payload })
+      .json<ApiActionResult<BudgetItem>>();
   }
 }

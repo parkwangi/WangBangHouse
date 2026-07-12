@@ -11,7 +11,10 @@ export const budgetItemSchema = z.object({
   contractedAmount: z.number().nullable(),
   paidAmount: z.number(),
   paymentDueDate: z.string().nullable(),
+  balanceDueDate: z.string().nullable(),
   memo: z.string().nullable(),
+  contractDocumentId: z.string().nullable(),
+  contractFileName: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -30,16 +33,29 @@ export const weddingBudgetResponseSchema = z.object({
 
 const optionalAmountSchema = z.preprocess(
   emptyToUndefined,
-  z.coerce.number().int().min(0).optional(),
+  z.coerce
+    .number({ error: "금액을 숫자로 입력해주세요." })
+    .int("금액은 원 단위로 입력해주세요.")
+    .min(0, "금액은 0원 이상이어야 합니다.")
+    .optional(),
+);
+
+const requiredAmountSchema = z.preprocess(
+  emptyToUndefined,
+  z.coerce
+    .number({ error: "예상 금액을 입력해주세요." })
+    .int("금액은 원 단위로 입력해주세요.")
+    .min(0, "금액은 0원 이상이어야 합니다."),
 );
 
 export const createBudgetItemSchema = z.object({
   category: z.string().trim().min(1, "카테고리를 선택해주세요."),
   title: z.string().trim().min(1, "예산 항목명을 입력해주세요."),
-  estimatedAmount: z.coerce.number().int().min(0),
+  estimatedAmount: requiredAmountSchema,
   contractedAmount: optionalAmountSchema,
-  paidAmount: z.coerce.number().int().min(0).default(0),
+  paidAmount: optionalAmountSchema.default(0),
   paymentDueDate: z.preprocess(emptyToUndefined, z.string().optional()),
+  balanceDueDate: z.preprocess(emptyToUndefined, z.string().optional()),
   memo: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 

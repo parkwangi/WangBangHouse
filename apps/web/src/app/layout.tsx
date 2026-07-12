@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 
-import { AppSidebar } from "@/components/app-sidebar";
+import { AppShell } from "@/components/app-shell";
 
 import "./globals.css";
 
@@ -28,10 +28,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className="bg-background text-foreground min-h-screen font-sans antialiased">
-        <div className="flex min-h-screen">
-          <AppSidebar />
-          <div className="min-w-0 flex-1">{children}</div>
-        </div>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

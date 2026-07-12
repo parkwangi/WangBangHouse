@@ -37,7 +37,6 @@ type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 type WeddingPlanCalendarPageProps = {
   tasks: WeddingScheduleItem[];
   holidays: { date: string; name: string }[];
-  setupError: string | null;
 };
 
 type ToastState = {
@@ -52,11 +51,10 @@ type CalendarHoliday = {
 export function WeddingPlanCalendarPage({
   tasks,
   holidays,
-  setupError,
 }: WeddingPlanCalendarPageProps) {
   const router = useRouter();
   const today = useMemo(() => dayjs(), []);
-  const [createdTasks, setCreatedTasks] = useState<WeddingScheduleItem[]>([]);
+  const [localTasks, setLocalTasks] = useState<WeddingScheduleItem[]>([]);
   const [deletedTaskIds, setDeletedTaskIds] = useState<Set<string>>(
     () => new Set(),
   );
@@ -66,14 +64,16 @@ export function WeddingPlanCalendarPage({
   const [toast, setToast] = useState<ToastState | null>(null);
 
   const visibleTasks = useMemo(() => {
-    const serverTaskIds = new Set(tasks.map((task) => task.id));
-    const serverTasks = tasks.filter((task) => !deletedTaskIds.has(task.id));
-    const localCreatedTasks = createdTasks.filter(
-      (task) => !serverTaskIds.has(task.id) && !deletedTaskIds.has(task.id),
+    const localTaskIds = new Set(localTasks.map((task) => task.id));
+    const serverTasks = tasks.filter(
+      (task) => !localTaskIds.has(task.id) && !deletedTaskIds.has(task.id),
+    );
+    const visibleLocalTasks = localTasks.filter(
+      (task) => !deletedTaskIds.has(task.id),
     );
 
-    return [...serverTasks, ...localCreatedTasks];
-  }, [createdTasks, deletedTaskIds, tasks]);
+    return [...serverTasks, ...visibleLocalTasks];
+  }, [localTasks, deletedTaskIds, tasks]);
 
   const tasksByDate = useMemo(
     () => groupTasksByDate(visibleTasks),
@@ -123,7 +123,7 @@ export function WeddingPlanCalendarPage({
       nextTaskIds.delete(task.id);
       return nextTaskIds;
     });
-    setCreatedTasks((currentTasks) => [
+    setLocalTasks((currentTasks) => [
       ...currentTasks.filter((currentTask) => currentTask.id !== task.id),
       task,
     ]);
@@ -133,7 +133,7 @@ export function WeddingPlanCalendarPage({
   }
 
   function handleTaskDeleted(taskId: string) {
-    setCreatedTasks((currentTasks) =>
+    setLocalTasks((currentTasks) =>
       currentTasks.filter((currentTask) => currentTask.id !== taskId),
     );
     setDeletedTaskIds((currentTaskIds) => {
@@ -146,25 +146,32 @@ export function WeddingPlanCalendarPage({
     showToast("일정이 삭제되었습니다.");
   }
 
-  return (
-    <main className="p-8">
-      <div className="mx-auto max-w-7xl space-y-5">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-normal">
-              Wedding Plan
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              날짜를 선택해 결혼 준비 일정을 확인하고 추가합니다.
-            </p>
-          </div>
+  function handleTaskUpdated(task: WeddingScheduleItem) {
+    setLocalTasks((currentTasks) => [
+      ...currentTasks.filter((currentTask) => currentTask.id !== task.id),
+      task,
+    ]);
+    setDeletedTaskIds((currentTaskIds) => {
+      const nextTaskIds = new Set(currentTaskIds);
+      nextTaskIds.delete(task.id);
+      return nextTaskIds;
+    });
+    if (task.scheduledDate) {
+      setSelectedDate(formatDateKey(task.scheduledDate));
+      setCalendarMonth(dayjs(task.scheduledDate).toDate());
+    }
+    router.refresh();
+    showToast("일정이 수정되었습니다.");
+  }
 
+  return (
+    <main className="p-4 md:p-6">
+      <div className="mx-auto max-w-7xl space-y-5">
+        <div className="flex justify-end">
           <Button variant="outline" onClick={selectToday}>
             오늘
           </Button>
-        </header>
-
-        {setupError ? <SetupNotice message={setupError} /> : null}
+        </div>
 
         <section className="grid gap-4 lg:grid-cols-[1fr_300px]">
           <Card className="gap-4 py-5">
@@ -201,7 +208,9 @@ export function WeddingPlanCalendarPage({
                   week: "flex w-full",
                   day: "border-border -ml-px -mt-px h-24 flex-1 border sm:h-28 lg:h-32",
                   day_button:
-                    "!flex h-full w-full !flex-col !items-start !justify-start rounded-md p-2 text-left text-base font-medium sm:text-lg aria-selected:hover:!bg-background aria-selected:hover:!text-foreground aria-selected:hover:!ring-2 aria-selected:hover:!ring-ring",
+                    "!flex h-full w-full !flex-col !items-start !justify-start rounded-md p-2 text-left text-base font-medium sm:text-lg",
+                  selected:
+                    "!bg-accent !text-foreground !ring-2 !ring-inset !ring-primary hover:!bg-accent hover:!text-foreground focus:!bg-accent focus:!text-foreground",
                 }}
                 components={{
                   DayButton: (props) => (
@@ -232,13 +241,13 @@ export function WeddingPlanCalendarPage({
                 trigger={
                   <Button className="w-full">
                     <Plus className="size-4" aria-hidden="true" />
-                    상세 / 추가
+                    일정 추가
                   </Button>
                 }
                 selectedDate={selectedDate}
                 tasks={selectedTasks}
-                disabled={Boolean(setupError)}
                 onTaskCreated={handleTaskCreated}
+                onTaskUpdated={handleTaskUpdated}
                 onTaskDeleted={handleTaskDeleted}
               />
               {selectedTasks.slice(0, 4).map((task) => (
@@ -283,7 +292,7 @@ function CalendarDayButton({
       <span
         className={cn(
           isSelected
-            ? "text-primary-foreground"
+            ? "text-primary font-semibold"
             : holiday || isSunday
               ? "text-red-600 dark:text-red-400"
               : isSaturday
@@ -297,9 +306,7 @@ function CalendarDayButton({
         <span
           className={cn(
             "mt-1 block w-full truncate text-[11px] leading-4 font-medium",
-            isSelected
-              ? "text-primary-foreground/90"
-              : "text-red-600 dark:text-red-400",
+            "text-red-600 dark:text-red-400",
           )}
         >
           {holiday.name}
@@ -323,14 +330,6 @@ function CalendarDayButton({
         </span>
       ) : null}
     </button>
-  );
-}
-
-function SetupNotice({ message }: { message: string }) {
-  return (
-    <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-4 py-3 text-sm">
-      {message}
-    </div>
   );
 }
 

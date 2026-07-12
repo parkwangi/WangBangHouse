@@ -7,6 +7,8 @@ import {
   getKoreanHolidayResponse,
   weddingScheduleItemSchema,
   type CreateWeddingScheduleItemInput,
+  type UpdateWeddingScheduleItemInput,
+  updateWeddingScheduleItemSchema,
 } from "@repo/api/wedding/plan/schema";
 import type { WeddingScheduleItem } from "@repo/api/wedding/plan/types";
 import type { ApiActionResult } from "@repo/api/common/action-result";
@@ -32,13 +34,21 @@ export class WeddingPlanApi {
     const payload = createWeddingScheduleItemSchema.parse(input);
 
     return this.client
-      .post("plan", { json: payload })
+      .post("/api/wedding/plan", { json: payload })
+      .json<ApiActionResult<WeddingScheduleItem>>();
+  }
+
+  async updateScheduleItem(input: UpdateWeddingScheduleItemInput) {
+    const payload = updateWeddingScheduleItemSchema.parse(input);
+
+    return this.client
+      .put("/api/wedding/plan", { json: payload })
       .json<ApiActionResult<WeddingScheduleItem>>();
   }
 
   async deleteScheduleItem(scheduleItemId: string) {
     return this.client
-      .delete("plan", {
+      .delete("/api/wedding/plan", {
         json: {
           scheduleItemId,
         },

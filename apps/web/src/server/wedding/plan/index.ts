@@ -21,6 +21,10 @@ type CreateWeddingScheduleItemParams = {
   memo?: string;
 };
 
+type UpdateWeddingScheduleItemParams = CreateWeddingScheduleItemParams & {
+  scheduleItemId: string;
+};
+
 export async function getWeddingScheduleItems() {
   const result = await pool.query<WeddingScheduleItemRow>(
     `
@@ -59,6 +63,39 @@ export async function createWeddingScheduleItem(
 
   if (!scheduleItem) {
     throw new Error("Wedding schedule item was not created.");
+  }
+
+  return mapWeddingScheduleItemRow(scheduleItem);
+}
+
+export async function updateWeddingScheduleItem(
+  params: UpdateWeddingScheduleItemParams,
+) {
+  const result = await pool.query<WeddingScheduleItemRow>(
+    `
+      update wedding_schedule_items
+      set
+        title = $2,
+        category = $3,
+        scheduled_date = $4,
+        memo = $5,
+        updated_at = now()
+      where id = $1
+      returning *
+    `,
+    [
+      params.scheduleItemId,
+      params.title,
+      params.category,
+      params.scheduledDate ?? null,
+      params.memo ?? null,
+    ],
+  );
+
+  const scheduleItem = result.rows[0];
+
+  if (!scheduleItem) {
+    throw new Error("Wedding schedule item was not found.");
   }
 
   return mapWeddingScheduleItemRow(scheduleItem);

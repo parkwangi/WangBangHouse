@@ -15,30 +15,20 @@ export function DocumentsDesktopPage({
   setupError,
 }: DocumentsDesktopPageProps) {
   return (
-    <main className="p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-semibold tracking-normal">
-              Documents
-            </h1>
-            <p className="text-muted-foreground">
-              계약서, 견적서, 영수증 같은 문서 메타데이터를 관리합니다.
-            </p>
-          </div>
-
-          <div className="rounded-md border px-4 py-3">
+    <main className="p-4 md:p-6">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="flex justify-end">
+          <div className="border-border bg-background rounded-md border px-4 py-2">
             <p className="text-muted-foreground text-xs">등록 문서</p>
-            <p className="text-xl font-semibold">{documents.length}</p>
+            <p className="text-lg font-semibold">{documents.length}</p>
           </div>
-        </header>
-
+        </div>
         {setupError ? <SetupNotice message={setupError} /> : null}
 
         <DocumentForm vendors={vendors} disabled={Boolean(setupError)} />
 
-        <section className="border-border overflow-hidden rounded-md border">
-          <table className="w-full table-fixed text-sm">
+        <section className="border-border overflow-x-auto rounded-md border">
+          <table className="w-full min-w-200 table-fixed text-sm">
             <thead className="bg-muted/40 text-muted-foreground">
               <tr className="border-b text-left">
                 <th className="w-[28%] px-4 py-3 font-medium">문서</th>

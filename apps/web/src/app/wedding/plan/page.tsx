@@ -13,23 +13,19 @@ export default async function WeddingPlanPage() {
     weddingPlanApi.getKoreanHolidays(currentYear),
   ]);
 
-  const errors: string[] = [];
-
   if (planResult.status === "rejected") {
     return notFound();
   }
 
-  if (holidaysResult.status === "rejected") {
-    return notFound();
-  }
-
-  const holidays = mapKoreanHolidays(holidaysResult.value);
+  const holidays =
+    holidaysResult.status === "fulfilled"
+      ? mapKoreanHolidays(holidaysResult.value)
+      : [];
 
   return (
     <WeddingPlanCalendarPage
       tasks={planResult.value.tasks}
       holidays={holidays}
-      setupError={errors.length > 0 ? errors.join(" ") : null}
     />
   );
 }
