@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { emptyToUndefined } from "@repo/api/wedding/shared/schemas/form-utils";
+import { emptyToUndefined } from '@repo/api/wedding/shared/schemas/form-utils';
 
 export const vendorSchema = z.object({
   id: z.string(),
@@ -14,8 +14,8 @@ export const vendorSchema = z.object({
 });
 
 export const createVendorSchema = z.object({
-  name: z.string().trim().min(1, "업체명을 입력해주세요."),
-  category: z.string().trim().min(1, "카테고리를 선택해주세요."),
+  name: z.string().trim().min(1, '업체명을 입력해주세요.'),
+  category: z.string().trim().min(1, '카테고리를 선택해주세요.'),
   phone: z.preprocess(emptyToUndefined, z.string().optional()),
   address: z.preprocess(emptyToUndefined, z.string().optional()),
   memo: z.preprocess(emptyToUndefined, z.string().optional()),

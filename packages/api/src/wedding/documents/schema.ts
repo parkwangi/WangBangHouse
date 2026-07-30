@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from 'zod';
 
-import { emptyToUndefined } from "@repo/api/wedding/shared/schemas/form-utils";
+import { emptyToUndefined } from '@repo/api/wedding/shared/schemas/form-utils';
 
 export const documentMetadataSchema = z.object({
   id: z.string(),
@@ -10,7 +10,7 @@ export const documentMetadataSchema = z.object({
   relatedId: z.string().nullable(),
   title: z.string(),
   documentType: z.string(),
-  storageProvider: z.enum(["local", "s3", "r2"]),
+  storageProvider: z.enum(['local', 's3', 'r2']),
   storagePath: z.string().nullable(),
   originalFileName: z.string().nullable(),
   mimeType: z.string().nullable(),
@@ -21,11 +21,11 @@ export const documentMetadataSchema = z.object({
 });
 
 export const createDocumentSchema = z.object({
-  title: z.string().trim().min(1, "문서 제목을 입력해주세요."),
-  documentType: z.string().trim().min(1, "문서 종류를 입력해주세요."),
-  vendorId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
-  relatedType: z.string().trim().min(1, "관련 유형을 입력해주세요."),
-  relatedId: z.preprocess(emptyToUndefined, z.string().uuid().optional()),
+  title: z.string().trim().min(1, '문서 제목을 입력해주세요.'),
+  documentType: z.string().trim().min(1, '문서 종류를 입력해주세요.'),
+  vendorId: z.preprocess(emptyToUndefined, z.uuid().optional()),
+  relatedType: z.string().trim().min(1, '관련 유형을 입력해주세요.'),
+  relatedId: z.preprocess(emptyToUndefined, z.uuid().optional()),
   memo: z.preprocess(emptyToUndefined, z.string().optional()),
 });
 

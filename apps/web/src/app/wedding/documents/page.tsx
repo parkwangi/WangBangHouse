@@ -1,15 +1,15 @@
-import { DocumentsDesktopPage } from "@/app/wedding/documents/_components/desktop-page";
-import { getApiErrorMessage } from "@/api/error";
-import { weddingDocumentsQueryOptions } from "@/queries/server/documents";
+import type { DocumentMetadata } from '@repo/api/wedding/documents/types';
+import type { Vendor } from '@repo/api/wedding/vendors/types';
 
-import type { DocumentMetadata } from "@repo/api/wedding/documents/types";
-import type { Vendor } from "@repo/api/wedding/vendors/types";
+import { getApiErrorMessage } from '@/api/error';
+import { DocumentsDesktopPage } from '@/app/wedding/documents/_components/desktop-page';
+import { weddingDocumentsQueryOptions } from '@/queries/server/documents';
 
-type DocumentsData = {
+interface DocumentsData {
   documents: DocumentMetadata[];
   vendors: Vendor[];
   setupError: string | null;
-};
+}
 
 export default async function DocumentsPage() {
   const data = await getDocumentsData();
@@ -31,7 +31,7 @@ async function getDocumentsData(): Promise<DocumentsData> {
       vendors: [],
       setupError: await getApiErrorMessage(
         error,
-        "Documents 데이터를 불러오지 못했습니다.",
+        'Documents 데이터를 불러오지 못했습니다.',
       ),
     };
   }

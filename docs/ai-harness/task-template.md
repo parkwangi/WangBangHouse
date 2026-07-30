@@ -10,9 +10,11 @@ Describe the user-visible outcome.
 ## Scope
 
 In scope:
+
 - Feature area or files
 
 Out of scope:
+
 - Anything the agent should avoid changing
 
 ## Acceptance Criteria
@@ -30,11 +32,13 @@ Out of scope:
 ## Verification
 
 Run:
+
 - `pnpm typecheck`
 - `pnpm test`
 - Any narrower command relevant to the change
 
 Manual check:
+
 - Page or workflow to open
 - Expected behavior
 ```
@@ -47,11 +51,13 @@ Add a paid amount field to the Budget Ledger.
 Read `AGENTS.md`, `CONTEXT.md`, and `docs/ai-harness/project-map.md` first.
 
 Acceptance:
+
 - The ledger can store contracted amount and paid amount separately.
 - Remaining amount is derived without changing existing budget terminology.
 - Existing budget rows still render after migration and seed.
 
 Verification:
+
 - Run `pnpm typecheck`
 - Run `pnpm test`
 - Run the app and check `/wedding/budget`

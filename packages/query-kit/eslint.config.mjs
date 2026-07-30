@@ -1,3 +1,12 @@
-import baseConfig from "@repo/eslint-config/base";
+import { defineConfig } from 'eslint/config';
 
-export default [...baseConfig];
+import library from '@repo/eslint-config/library';
+import { createImportResolver } from '@repo/eslint-config/resolver';
+
+export default defineConfig(library, {
+  settings: {
+    'import-x/resolver-next': createImportResolver({
+      project: './tsconfig.json',
+    }),
+  },
+});

@@ -1,13 +1,13 @@
-import { DocumentForm } from "@/app/wedding/documents/_components/document-form";
+import type { DocumentMetadata } from '@repo/api/wedding/documents/types';
+import type { Vendor } from '@repo/api/wedding/vendors/types';
 
-import type { DocumentMetadata } from "@repo/api/wedding/documents/types";
-import type { Vendor } from "@repo/api/wedding/vendors/types";
+import { DocumentForm } from '@/app/wedding/documents/_components/document-form';
 
-type DocumentsDesktopPageProps = {
+interface DocumentsDesktopPageProps {
   documents: DocumentMetadata[];
   vendors: Vendor[];
   setupError: string | null;
-};
+}
 
 export function DocumentsDesktopPage({
   documents,
@@ -54,7 +54,7 @@ export function DocumentsDesktopPage({
                       {document.documentType}
                     </td>
                     <td className="px-4 py-3 align-top">
-                      {document.vendorName ?? "-"}
+                      {document.vendorName ?? '-'}
                     </td>
                     <td className="px-4 py-3 align-top">
                       {document.relatedType}
@@ -65,7 +65,7 @@ export function DocumentsDesktopPage({
                           {document.memo}
                         </p>
                       ) : (
-                        "-"
+                        '-'
                       )}
                     </td>
                   </tr>

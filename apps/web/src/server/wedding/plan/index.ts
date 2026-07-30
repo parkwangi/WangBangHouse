@@ -1,10 +1,10 @@
-import "server-only";
+import 'server-only';
 
-import { pool } from "@/server/db/pool";
+import type { WeddingScheduleItem } from '@repo/api/wedding/plan/types';
 
-import type { WeddingScheduleItem } from "@repo/api/wedding/plan/types";
+import { pool } from '@/server/db/pool';
 
-type WeddingScheduleItemRow = {
+interface WeddingScheduleItemRow {
   id: string;
   title: string;
   category: string;
@@ -12,14 +12,14 @@ type WeddingScheduleItemRow = {
   memo: string | null;
   created_at: Date;
   updated_at: Date;
-};
+}
 
-type CreateWeddingScheduleItemParams = {
+interface CreateWeddingScheduleItemParams {
   title: string;
   category: string;
   scheduledDate?: string;
   memo?: string;
-};
+}
 
 type UpdateWeddingScheduleItemParams = CreateWeddingScheduleItemParams & {
   scheduleItemId: string;
@@ -62,7 +62,7 @@ export async function createWeddingScheduleItem(
   const scheduleItem = result.rows[0];
 
   if (!scheduleItem) {
-    throw new Error("Wedding schedule item was not created.");
+    throw new Error('Wedding schedule item was not created.');
   }
 
   return mapWeddingScheduleItemRow(scheduleItem);
@@ -95,7 +95,7 @@ export async function updateWeddingScheduleItem(
   const scheduleItem = result.rows[0];
 
   if (!scheduleItem) {
-    throw new Error("Wedding schedule item was not found.");
+    throw new Error('Wedding schedule item was not found.');
   }
 
   return mapWeddingScheduleItemRow(scheduleItem);
@@ -104,7 +104,7 @@ export async function updateWeddingScheduleItem(
 export async function deleteWeddingScheduleItem(params: {
   scheduleItemId: string;
 }) {
-  const result = await pool.query<Pick<WeddingScheduleItemRow, "id">>(
+  const result = await pool.query<Pick<WeddingScheduleItemRow, 'id'>>(
     `
       delete from wedding_schedule_items wsi
       where wsi.id = $1
@@ -114,7 +114,7 @@ export async function deleteWeddingScheduleItem(params: {
   );
 
   if (!result.rows[0]) {
-    throw new Error("Wedding schedule item was not found.");
+    throw new Error('Wedding schedule item was not found.');
   }
 }
 

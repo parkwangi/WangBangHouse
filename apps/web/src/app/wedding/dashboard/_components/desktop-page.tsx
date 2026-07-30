@@ -1,11 +1,10 @@
-import { formatShortDate } from "@repo/api/wedding/shared/date";
+import type { WeddingDashboardData } from '@repo/api/wedding/dashboard/types';
+import { formatShortDate } from '@repo/api/wedding/shared/date';
 
-import type { WeddingDashboardData } from "@repo/api/wedding/dashboard/types";
-
-type DashboardDesktopPageProps = {
+interface DashboardDesktopPageProps {
   data: WeddingDashboardData;
   setupError: string | null;
-};
+}
 
 export function DashboardDesktopPage({
   data,
@@ -79,7 +78,7 @@ export function DashboardDesktopPage({
                       <div className="min-w-0">
                         <p className="truncate font-medium">{payment.title}</p>
                         <p className="text-muted-foreground text-sm">
-                          {payment.category} ·{" "}
+                          {payment.category} ·{' '}
                           {formatDate(payment.paymentDueDate)}
                         </p>
                       </div>
@@ -143,12 +142,12 @@ function SetupNotice({ message }: { message: string }) {
 }
 
 function formatCurrency(value: number) {
-  return new Intl.NumberFormat("ko-KR").format(value);
+  return new Intl.NumberFormat('ko-KR').format(value);
 }
 
 function formatDate(date: string | null) {
   if (!date) {
-    return "날짜 없음";
+    return '날짜 없음';
   }
 
   return formatShortDate(date);
@@ -156,11 +155,11 @@ function formatDate(date: string | null) {
 
 function formatDday(dday: number | null) {
   if (dday === null) {
-    return "-";
+    return '-';
   }
 
   if (dday === 0) {
-    return "D-Day";
+    return 'D-Day';
   }
 
   return dday > 0 ? `D-${dday}` : `D+${Math.abs(dday)}`;

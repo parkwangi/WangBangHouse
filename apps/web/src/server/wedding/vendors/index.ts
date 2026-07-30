@@ -1,10 +1,10 @@
-import "server-only";
+import 'server-only';
 
-import { pool } from "@/server/db/pool";
+import type { Vendor } from '@repo/api/wedding/vendors/types';
 
-import type { Vendor } from "@repo/api/wedding/vendors/types";
+import { pool } from '@/server/db/pool';
 
-type VendorRow = {
+interface VendorRow {
   id: string;
   name: string;
   category: string;
@@ -13,15 +13,15 @@ type VendorRow = {
   memo: string | null;
   created_at: Date;
   updated_at: Date;
-};
+}
 
-type CreateVendorParams = {
+interface CreateVendorParams {
   name: string;
   category: string;
   phone?: string;
   address?: string;
   memo?: string;
-};
+}
 
 export async function getVendors() {
   const result = await pool.query<VendorRow>(
@@ -57,7 +57,13 @@ export async function createVendor(params: CreateVendorParams) {
     ],
   );
 
-  return mapVendorRow(result.rows[0]);
+  const [vendor] = result.rows;
+
+  if (!vendor) {
+    throw new Error('업체 저장 결과를 찾을 수 없습니다.');
+  }
+
+  return mapVendorRow(vendor);
 }
 
 function mapVendorRow(row: VendorRow): Vendor {

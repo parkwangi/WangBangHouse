@@ -1,13 +1,15 @@
-import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
+import { createBudgetItemSchema } from '@repo/api/wedding/budget/schema';
 
 import {
   createBudgetItem,
   deleteBudgetItem,
   getWeddingBudgetPageData,
-} from "@/server/wedding/budget";
-import { storeBudgetContract } from "@/server/wedding/budget/contracts";
-import { createBudgetItemSchema } from "@repo/api/wedding/budget/schema";
+} from '@/server/wedding/budget';
+import { storeBudgetContract } from '@/server/wedding/budget/contracts';
 
 export async function GET() {
   try {
@@ -18,7 +20,7 @@ export async function GET() {
         message:
           error instanceof Error
             ? error.message
-            : "Budget 데이터를 불러오지 못했습니다.",
+            : 'Budget 데이터를 불러오지 못했습니다.',
       },
       { status: 500 },
     );
@@ -26,8 +28,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const contentType = request.headers.get("content-type") ?? "";
-  const formData = contentType.includes("multipart/form-data")
+  const contentType = request.headers.get('content-type') ?? '';
+  const formData = contentType.includes('multipart/form-data')
     ? await request.formData()
     : null;
   const parsed = createBudgetItemSchema.safeParse(
@@ -38,14 +40,14 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        message: "입력값을 확인해주세요.",
-        errors: parsed.error.flatten().fieldErrors,
+        message: '입력값을 확인해주세요.',
+        errors: z.flattenError(parsed.error).fieldErrors,
       },
       { status: 400 },
     );
   }
 
-  const contractFile = formData?.get("contractFile");
+  const contractFile = formData?.get('contractFile');
   if (contractFile instanceof File) {
     const fileError = validateContractFile(contractFile);
     if (fileError) {
@@ -70,7 +72,7 @@ export async function POST(request: Request) {
       }
     }
 
-    revalidatePath("/wedding/budget");
+    revalidatePath('/wedding/budget');
 
     return NextResponse.json({ ok: true, data: budgetItem });
   } catch (error) {
@@ -80,7 +82,7 @@ export async function POST(request: Request) {
         message:
           error instanceof Error
             ? error.message
-            : "예산 항목을 추가하지 못했습니다.",
+            : '예산 항목을 추가하지 못했습니다.',
       },
       { status: 500 },
     );
@@ -89,26 +91,26 @@ export async function POST(request: Request) {
 
 function getBudgetInput(formData: FormData) {
   return {
-    category: formData.get("category"),
-    title: formData.get("title"),
-    estimatedAmount: formData.get("estimatedAmount"),
-    contractedAmount: formData.get("contractedAmount"),
-    paidAmount: formData.get("paidAmount"),
-    paymentDueDate: formData.get("paymentDueDate"),
-    balanceDueDate: formData.get("balanceDueDate"),
-    memo: formData.get("memo"),
+    category: formData.get('category'),
+    title: formData.get('title'),
+    estimatedAmount: formData.get('estimatedAmount'),
+    contractedAmount: formData.get('contractedAmount'),
+    paidAmount: formData.get('paidAmount'),
+    paymentDueDate: formData.get('paymentDueDate'),
+    balanceDueDate: formData.get('balanceDueDate'),
+    memo: formData.get('memo'),
   };
 }
 
 function validateContractFile(file: File) {
-  const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
+  const allowedTypes = new Set(['application/pdf', 'image/jpeg', 'image/png']);
 
   if (!allowedTypes.has(file.type)) {
-    return "계약서는 PDF, JPG, PNG 파일만 첨부할 수 있습니다.";
+    return '계약서는 PDF, JPG, PNG 파일만 첨부할 수 있습니다.';
   }
 
   if (file.size > 10 * 1024 * 1024) {
-    return "계약서 파일은 10MB 이하만 첨부할 수 있습니다.";
+    return '계약서 파일은 10MB 이하만 첨부할 수 있습니다.';
   }
 
   return null;

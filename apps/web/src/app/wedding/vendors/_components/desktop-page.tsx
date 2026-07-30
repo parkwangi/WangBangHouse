@@ -1,11 +1,11 @@
-import { VendorForm } from "@/app/wedding/vendors/_components/vendor-form";
+import type { Vendor } from '@repo/api/wedding/vendors/types';
 
-import type { Vendor } from "@repo/api/wedding/vendors/types";
+import { VendorForm } from '@/app/wedding/vendors/_components/vendor-form';
 
-type VendorsDesktopPageProps = {
+interface VendorsDesktopPageProps {
   vendors: Vendor[];
   setupError: string | null;
-};
+}
 
 export function VendorsDesktopPage({
   vendors,
@@ -44,10 +44,10 @@ export function VendorsDesktopPage({
                     </td>
                     <td className="px-4 py-3 align-top">{vendor.category}</td>
                     <td className="px-4 py-3 align-top">
-                      {vendor.phone ?? "-"}
+                      {vendor.phone ?? '-'}
                     </td>
                     <td className="px-4 py-3 align-top">
-                      <p className="truncate">{vendor.address ?? "-"}</p>
+                      <p className="truncate">{vendor.address ?? '-'}</p>
                     </td>
                     <td className="px-4 py-3 align-top">
                       {vendor.memo ? (
@@ -55,7 +55,7 @@ export function VendorsDesktopPage({
                           {vendor.memo}
                         </p>
                       ) : (
-                        "-"
+                        '-'
                       )}
                     </td>
                   </tr>

@@ -1,22 +1,22 @@
-import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from 'next';
 
-import { AppShell } from "@/components/app-shell";
+import { AppShell } from '@/components/app-shell';
 
-import "./globals.css";
+import './globals.css';
 
 export const metadata: Metadata = {
-  title: "Wang Bang",
-  description: "Wang Bang web application",
-  applicationName: "Wang Bang",
+  title: 'Wang Bang',
+  description: 'Wang Bang web application',
+  applicationName: 'Wang Bang',
   icons: {
-    icon: "/icon.svg",
+    icon: '/icon.svg',
   },
 };
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#111111' },
   ],
 };
 

@@ -1,13 +1,13 @@
-import { VendorsDesktopPage } from "@/app/wedding/vendors/_components/desktop-page";
-import { getApiErrorMessage } from "@/api/error";
-import { weddingVendorsQueryOptions } from "@/queries/server/vendors";
+import type { Vendor } from '@repo/api/wedding/vendors/types';
 
-import type { Vendor } from "@repo/api/wedding/vendors/types";
+import { getApiErrorMessage } from '@/api/error';
+import { VendorsDesktopPage } from '@/app/wedding/vendors/_components/desktop-page';
+import { weddingVendorsQueryOptions } from '@/queries/server/vendors';
 
-type VendorsData = {
+interface VendorsData {
   vendors: Vendor[];
   setupError: string | null;
-};
+}
 
 export default async function VendorsPage() {
   const data = await getVendorsData();
@@ -28,7 +28,7 @@ async function getVendorsData(): Promise<VendorsData> {
       vendors: [],
       setupError: await getApiErrorMessage(
         error,
-        "Vendors 데이터를 불러오지 못했습니다.",
+        'Vendors 데이터를 불러오지 못했습니다.',
       ),
     };
   }

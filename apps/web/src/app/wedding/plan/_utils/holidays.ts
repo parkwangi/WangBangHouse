@@ -1,8 +1,8 @@
-import { KoreanHoliday } from "@repo/api/wedding/plan/schema";
+import type { KoreanHoliday } from '@repo/api/wedding/plan/schema';
 
 export function mapKoreanHolidays(response: KoreanHoliday) {
   return response.response.body.items.item
-    .filter((holiday) => holiday.isHoliday === "Y")
+    .filter((holiday) => holiday.isHoliday === 'Y')
     .map((holiday) => ({
       date: formatLocdate(holiday.locdate),
       name: holiday.dateName,

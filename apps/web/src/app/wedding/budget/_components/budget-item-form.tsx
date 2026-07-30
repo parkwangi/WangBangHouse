@@ -1,13 +1,18 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { FileText, Plus, WalletCards, X } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
-import type { UseFormRegisterReturn } from "react-hook-form";
+import type { UseFormRegisterReturn } from 'react-hook-form';
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { FileText, Plus, WalletCards, X } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
-import { Button } from "@repo/ui/components/button";
+import type {
+  CreateBudgetItemFormInput,
+  CreateBudgetItemInput,
+} from '@repo/api/wedding/budget/schema';
+import { createBudgetItemSchema } from '@repo/api/wedding/budget/schema';
+import { Button } from '@repo/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -15,38 +20,33 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@repo/ui/components/dialog";
-import { Input } from "@repo/ui/components/input";
-import { Textarea } from "@repo/ui/components/textarea";
+} from '@repo/ui/components/dialog';
+import { Input } from '@repo/ui/components/input';
+import { Textarea } from '@repo/ui/components/textarea';
 
-import { weddingBudgetApi } from "@/api/client/budget";
-import { getApiErrorMessage } from "@/api/error";
-import {
-  createBudgetItemSchema,
-  type CreateBudgetItemFormInput,
-  type CreateBudgetItemInput,
-} from "@repo/api/wedding/budget/schema";
+import { weddingBudgetApi } from '@/api/client/budget';
+import { getApiErrorMessage } from '@/api/error';
 
 const categoryOptions = [
-  "예식장",
-  "스튜디오",
-  "드레스",
-  "메이크업",
-  "예물·예단",
-  "신혼여행",
-  "혼수",
-  "기타",
+  '예식장',
+  '스튜디오',
+  '드레스',
+  '메이크업',
+  '예물·예단',
+  '신혼여행',
+  '혼수',
+  '기타',
 ];
 
 const defaultValues: CreateBudgetItemFormInput = {
-  category: "",
-  title: "",
-  estimatedAmount: "",
-  contractedAmount: "",
-  paidAmount: "",
-  paymentDueDate: "",
-  balanceDueDate: "",
-  memo: "",
+  category: '',
+  title: '',
+  estimatedAmount: '',
+  contractedAmount: '',
+  paidAmount: '',
+  paymentDueDate: '',
+  balanceDueDate: '',
+  memo: '',
 };
 
 export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
@@ -83,16 +83,16 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
     startTransition(async () => {
       const result = await weddingBudgetApi
         .createBudgetItem(input, contractFile ?? undefined)
-        .catch(async (error) => ({
+        .catch(async (error: unknown) => ({
           ok: false as const,
           message: await getApiErrorMessage(
             error,
-            "예산 항목을 추가하지 못했습니다.",
+            '예산 항목을 추가하지 못했습니다.',
           ),
         }));
 
       if (!result.ok) {
-        setFormMessage(result.message ?? "예산 항목을 추가하지 못했습니다.");
+        setFormMessage(result.message ?? '예산 항목을 추가하지 못했습니다.');
         return;
       }
 
@@ -134,7 +134,7 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
               error={form.formState.errors.category?.message}
             >
               <select
-                {...form.register("category")}
+                {...form.register('category')}
                 className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
                 disabled={isPending}
                 aria-required="true"
@@ -155,7 +155,7 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
               error={form.formState.errors.title?.message}
             >
               <Input
-                {...form.register("title")}
+                {...form.register('title')}
                 placeholder="예: 본식 대관료"
                 disabled={isPending}
                 aria-required="true"
@@ -168,19 +168,19 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
             <AmountField
               label="예상 금액"
               required
-              registration={form.register("estimatedAmount")}
+              registration={form.register('estimatedAmount')}
               error={form.formState.errors.estimatedAmount?.message}
               disabled={isPending}
             />
             <AmountField
               label="계약 금액"
-              registration={form.register("contractedAmount")}
+              registration={form.register('contractedAmount')}
               error={form.formState.errors.contractedAmount?.message}
               disabled={isPending}
             />
             <AmountField
               label="결제 완료"
-              registration={form.register("paidAmount")}
+              registration={form.register('paidAmount')}
               error={form.formState.errors.paidAmount?.message}
               disabled={isPending}
             />
@@ -194,7 +194,7 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
             >
               <Input
                 type="date"
-                {...form.register("paymentDueDate")}
+                {...form.register('paymentDueDate')}
                 disabled={isPending}
                 aria-invalid={Boolean(form.formState.errors.paymentDueDate)}
               />
@@ -206,7 +206,7 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
             >
               <Input
                 type="date"
-                {...form.register("balanceDueDate")}
+                {...form.register('balanceDueDate')}
                 disabled={isPending}
                 aria-invalid={Boolean(form.formState.errors.balanceDueDate)}
               />
@@ -220,7 +220,7 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
               error={form.formState.errors.memo?.message}
             >
               <Textarea
-                {...form.register("memo")}
+                {...form.register('memo')}
                 rows={4}
                 placeholder="견적 조건이나 확인할 내용"
                 disabled={isPending}
@@ -249,7 +249,9 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
                       type="button"
                       variant="ghost"
                       size="icon"
-                      onClick={() => setContractFile(null)}
+                      onClick={() => {
+                        setContractFile(null);
+                      }}
                       disabled={isPending}
                     >
                       <X className="size-4" aria-hidden="true" />
@@ -290,14 +292,16 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => changeOpen(false)}
+              onClick={() => {
+                changeOpen(false);
+              }}
               disabled={isPending}
             >
               취소
             </Button>
             <Button type="submit" disabled={isPending}>
               <Plus className="size-4" aria-hidden="true" />
-              {isPending ? "추가 중..." : "예산 항목 추가"}
+              {isPending ? '추가 중...' : '예산 항목 추가'}
             </Button>
           </div>
         </form>
@@ -307,9 +311,9 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
 }
 
 function validateContractFile(file: File) {
-  const allowedTypes = new Set(["application/pdf", "image/jpeg", "image/png"]);
-  if (!allowedTypes.has(file.type)) return "PDF, JPG, PNG 파일만 선택해주세요.";
-  if (file.size > 10 * 1024 * 1024) return "10MB 이하 파일만 선택해주세요.";
+  const allowedTypes = new Set(['application/pdf', 'image/jpeg', 'image/png']);
+  if (!allowedTypes.has(file.type)) return 'PDF, JPG, PNG 파일만 선택해주세요.';
+  if (file.size > 10 * 1024 * 1024) return '10MB 이하 파일만 선택해주세요.';
   return null;
 }
 
@@ -343,7 +347,7 @@ function AmountField({
           {...registration}
           disabled={disabled}
           className="pr-8 text-right"
-          aria-required={required ? "true" : undefined}
+          aria-required={required ? 'true' : undefined}
           aria-invalid={Boolean(error)}
         />
         <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm">

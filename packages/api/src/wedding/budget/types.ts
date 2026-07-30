@@ -1,4 +1,4 @@
-export type BudgetItem = {
+export interface BudgetItem {
   id: string;
   vendorId: string | null;
   category: string;
@@ -13,11 +13,11 @@ export type BudgetItem = {
   contractFileName: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
 
-export type BudgetSummary = {
+export interface BudgetSummary {
   totalEstimatedAmount: number;
   totalContractedAmount: number;
   totalPaidAmount: number;
   remainingAmount: number;
-};
+}

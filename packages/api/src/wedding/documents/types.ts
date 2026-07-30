@@ -1,4 +1,4 @@
-export type DocumentMetadata = {
+export interface DocumentMetadata {
   id: string;
   vendorId: string | null;
   vendorName: string | null;
@@ -6,7 +6,7 @@ export type DocumentMetadata = {
   relatedId: string | null;
   title: string;
   documentType: string;
-  storageProvider: "local" | "s3" | "r2";
+  storageProvider: 'local' | 's3' | 'r2';
   storagePath: string | null;
   originalFileName: string | null;
   mimeType: string | null;
@@ -14,4 +14,4 @@ export type DocumentMetadata = {
   memo: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}

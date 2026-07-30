@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 export function readEnvFile(path) {
   if (!existsSync(path)) {
@@ -6,16 +6,16 @@ export function readEnvFile(path) {
   }
 
   const entries = {};
-  const lines = readFileSync(path, "utf8").split(/\r?\n/);
+  const lines = readFileSync(path, 'utf8').split(/\r?\n/);
 
   for (const line of lines) {
     const trimmed = line.trim();
 
-    if (!trimmed || trimmed.startsWith("#")) {
+    if (!trimmed || trimmed.startsWith('#')) {
       continue;
     }
 
-    const separatorIndex = trimmed.indexOf("=");
+    const separatorIndex = trimmed.indexOf('=');
 
     if (separatorIndex === -1) {
       continue;
@@ -38,14 +38,14 @@ export function getDatabaseUrl(rootDir) {
 }
 
 export function upsertEnvFile(path, updates) {
-  const existing = existsSync(path) ? readFileSync(path, "utf8") : "";
+  const existing = existsSync(path) ? readFileSync(path, 'utf8') : '';
   const lines = existing ? existing.split(/\r?\n/) : [];
   const seen = new Set();
   const nextLines = lines.map((line) => {
     const trimmed = line.trim();
-    const separatorIndex = trimmed.indexOf("=");
+    const separatorIndex = trimmed.indexOf('=');
 
-    if (!trimmed || trimmed.startsWith("#") || separatorIndex === -1) {
+    if (!trimmed || trimmed.startsWith('#') || separatorIndex === -1) {
       return line;
     }
 
@@ -66,7 +66,7 @@ export function upsertEnvFile(path, updates) {
     }
   }
 
-  writeFileSync(path, `${nextLines.filter(Boolean).join("\n")}\n`);
+  writeFileSync(path, `${nextLines.filter(Boolean).join('\n')}\n`);
 }
 
 function stripQuotes(value) {
@@ -81,5 +81,5 @@ function stripQuotes(value) {
 }
 
 function quoteEnvValue(value) {
-  return `"${String(value).replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
+  return `"${String(value).replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
 }

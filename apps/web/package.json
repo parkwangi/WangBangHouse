@@ -2,14 +2,18 @@
   "name": "web",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev --turbopack",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "dev": "next dev --turbopack",
     "format": "prettier --write .",
-    "test": "vitest --passWithNoTests"
+    "lint": "CI=true eslint --flag unstable_native_nodejs_ts_config",
+    "lint:fix": "CI=true eslint --fix --flag unstable_native_nodejs_ts_config",
+    "lint:ox": "oxlint --deny-warnings",
+    "lint:ox:fix": "oxlint --fix",
+    "start": "next start",
+    "test": "vitest --passWithNoTests",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
@@ -28,17 +32,20 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
     "@repo/prettier-config": "workspace:*",
     "@repo/tailwind-config": "workspace:*",
-    "@tailwindcss/postcss": "latest",
+    "@repo/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
     "@types/node": "latest",
     "@types/pg": "^8.20.0",
     "@types/react": "latest",
     "@types/react-dom": "latest",
-    "eslint": "^9.39.1",
-    "eslint-config-next": "latest",
-    "postcss": "latest",
-    "tailwindcss": "latest",
-    "typescript": "latest"
+    "eslint": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
   }
 }

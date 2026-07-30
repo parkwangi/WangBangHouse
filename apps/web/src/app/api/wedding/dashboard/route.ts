@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-import { getWeddingDashboardData } from "@/server/wedding/dashboard";
+import { getWeddingDashboardData } from '@/server/wedding/dashboard';
 
 export async function GET() {
   try {
@@ -11,7 +11,7 @@ export async function GET() {
         message:
           error instanceof Error
             ? error.message
-            : "Dashboard 데이터를 불러오지 못했습니다.",
+            : 'Dashboard 데이터를 불러오지 못했습니다.',
       },
       { status: 500 },
     );

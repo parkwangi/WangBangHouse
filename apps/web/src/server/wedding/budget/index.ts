@@ -1,10 +1,10 @@
-import "server-only";
+import 'server-only';
 
-import { pool } from "@/server/db/pool";
+import type { BudgetItem, BudgetSummary } from '@repo/api/wedding/budget/types';
 
-import type { BudgetItem, BudgetSummary } from "@repo/api/wedding/budget/types";
+import { pool } from '@/server/db/pool';
 
-type BudgetItemRow = {
+interface BudgetItemRow {
   id: string;
   vendor_id: string | null;
   category: string;
@@ -19,16 +19,16 @@ type BudgetItemRow = {
   contract_file_name: string | null;
   created_at: Date;
   updated_at: Date;
-};
+}
 
-type BudgetSummaryRow = {
+interface BudgetSummaryRow {
   total_estimated_amount: string | null;
   total_contracted_amount: string | null;
   total_paid_amount: string | null;
   remaining_amount: string | null;
-};
+}
 
-type CreateBudgetItemParams = {
+interface CreateBudgetItemParams {
   category: string;
   title: string;
   estimatedAmount: number;
@@ -37,7 +37,7 @@ type CreateBudgetItemParams = {
   paymentDueDate?: string;
   balanceDueDate?: string;
   memo?: string;
-};
+}
 
 export async function getWeddingBudgetPageData() {
   const [items, summary] = await Promise.all([
@@ -103,14 +103,14 @@ export async function createBudgetItem(params: CreateBudgetItemParams) {
   const item = result.rows[0];
 
   if (!item) {
-    throw new Error("Budget item was not created.");
+    throw new Error('Budget item was not created.');
   }
 
   return mapBudgetItemRow(item);
 }
 
 export async function deleteBudgetItem(budgetItemId: string) {
-  await pool.query("delete from wedding_budget_items where id = $1", [
+  await pool.query('delete from wedding_budget_items where id = $1', [
     budgetItemId,
   ]);
 }

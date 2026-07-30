@@ -1,12 +1,27 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarPlus, Pencil, Plus, Save, Trash2, X } from "lucide-react";
-import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
+import { useState, useTransition } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CalendarPlus, Pencil, Plus, Save, Trash2, X } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
-import { Button } from "@repo/ui/components/button";
+import type {
+  CreateWeddingScheduleItemFormInput,
+  CreateWeddingScheduleItemInput,
+  UpdateWeddingScheduleItemFormInput,
+  UpdateWeddingScheduleItemInput,
+} from '@repo/api/wedding/plan/schema';
+import type { WeddingScheduleItem } from '@repo/api/wedding/plan/types';
+import {
+  createWeddingScheduleItemSchema,
+  updateWeddingScheduleItemSchema,
+} from '@repo/api/wedding/plan/schema';
+import {
+  formatDateKey,
+  formatReadableDate,
+} from '@repo/api/wedding/shared/date';
+import { Button } from '@repo/ui/components/button';
 import {
   Dialog,
   DialogContent,
@@ -14,28 +29,14 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@repo/ui/components/dialog";
-import { Input } from "@repo/ui/components/input";
-import { Textarea } from "@repo/ui/components/textarea";
+} from '@repo/ui/components/dialog';
+import { Input } from '@repo/ui/components/input';
+import { Textarea } from '@repo/ui/components/textarea';
 
-import { weddingPlanApi } from "@/api/client/plan";
-import { getApiErrorMessage } from "@/api/error";
-import {
-  createWeddingScheduleItemSchema,
-  type CreateWeddingScheduleItemFormInput,
-  type CreateWeddingScheduleItemInput,
-  type UpdateWeddingScheduleItemFormInput,
-  type UpdateWeddingScheduleItemInput,
-  updateWeddingScheduleItemSchema,
-} from "@repo/api/wedding/plan/schema";
-import {
-  formatDateKey,
-  formatReadableDate,
-} from "@repo/api/wedding/shared/date";
+import { weddingPlanApi } from '@/api/client/plan';
+import { getApiErrorMessage } from '@/api/error';
 
-import type { WeddingScheduleItem } from "@repo/api/wedding/plan/types";
-
-type TaskDialogProps = {
+interface TaskDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   trigger: ReactNode;
@@ -44,7 +45,7 @@ type TaskDialogProps = {
   onTaskCreated: (task: WeddingScheduleItem) => void;
   onTaskUpdated: (task: WeddingScheduleItem) => void;
   onTaskDeleted: (taskId: string) => void;
-};
+}
 
 export function TaskDialog({
   open,
@@ -121,7 +122,9 @@ function TaskItem({
     return (
       <EditCalendarEventForm
         task={task}
-        onCancel={() => setIsEditing(false)}
+        onCancel={() => {
+          setIsEditing(false);
+        }}
         onTaskUpdated={(updatedTask) => {
           setIsEditing(false);
           onTaskUpdated(updatedTask);
@@ -131,7 +134,7 @@ function TaskItem({
   }
 
   function deleteTask() {
-    if (!window.confirm("이 일정을 삭제할까요?")) {
+    if (!window.confirm('이 일정을 삭제할까요?')) {
       return;
     }
 
@@ -140,16 +143,16 @@ function TaskItem({
     startTransition(async () => {
       const result = await weddingPlanApi
         .deleteScheduleItem(task.id)
-        .catch(async (error) => ({
+        .catch(async (error: unknown) => ({
           ok: false as const,
           message: await getApiErrorMessage(
             error,
-            "일정을 삭제하지 못했습니다.",
+            '일정을 삭제하지 못했습니다.',
           ),
         }));
 
       if (!result.ok) {
-        setMessage(result.message ?? "일정을 삭제하지 못했습니다.");
+        setMessage(result.message ?? '일정을 삭제하지 못했습니다.');
         return;
       }
 
@@ -168,7 +171,9 @@ function TaskItem({
             type="button"
             variant="ghost"
             size="icon"
-            onClick={() => setIsEditing(true)}
+            onClick={() => {
+              setIsEditing(true);
+            }}
             disabled={isPending}
           >
             <Pencil className="size-4" aria-hidden="true" />
@@ -213,10 +218,10 @@ function CalendarEventForm({
   >({
     resolver: zodResolver(createWeddingScheduleItemSchema),
     defaultValues: {
-      title: "",
-      category: "일정",
+      title: '',
+      category: '일정',
       scheduledDate: selectedDate,
-      memo: "",
+      memo: '',
     },
   });
 
@@ -226,29 +231,29 @@ function CalendarEventForm({
     startTransition(async () => {
       const result = await weddingPlanApi
         .createScheduleItem(input)
-        .catch(async (error) => ({
+        .catch(async (error: unknown) => ({
           ok: false as const,
           message: await getApiErrorMessage(
             error,
-            "일정을 추가하지 못했습니다.",
+            '일정을 추가하지 못했습니다.',
           ),
         }));
 
       if (!result.ok) {
-        setFormMessage(result.message ?? "일정을 추가하지 못했습니다.");
+        setFormMessage(result.message ?? '일정을 추가하지 못했습니다.');
         return;
       }
 
       if (!result.data) {
-        setFormMessage("생성된 일정을 불러오지 못했습니다.");
+        setFormMessage('생성된 일정을 불러오지 못했습니다.');
         return;
       }
 
       form.reset({
-        title: "",
-        category: "일정",
+        title: '',
+        category: '일정',
         scheduledDate: selectedDate,
-        memo: "",
+        memo: '',
       });
       setFormMessage(null);
       onTaskCreated(result.data);
@@ -267,7 +272,7 @@ function CalendarEventForm({
         </div>
       </div>
 
-      <input type="hidden" {...form.register("category")} />
+      <input type="hidden" {...form.register('category')} />
 
       <div className="space-y-4">
         <Field
@@ -276,10 +281,9 @@ function CalendarEventForm({
           error={form.formState.errors.title?.message}
         >
           <Input
-            {...form.register("title")}
+            {...form.register('title')}
             placeholder="예: 드레스 투어"
             disabled={isPending}
-            autoFocus
             aria-required="true"
             aria-invalid={Boolean(form.formState.errors.title)}
           />
@@ -292,7 +296,7 @@ function CalendarEventForm({
         >
           <Input
             type="date"
-            {...form.register("scheduledDate")}
+            {...form.register('scheduledDate')}
             disabled={isPending}
             aria-required="true"
             aria-invalid={Boolean(form.formState.errors.scheduledDate)}
@@ -305,7 +309,7 @@ function CalendarEventForm({
           error={form.formState.errors.memo?.message}
         >
           <Textarea
-            {...form.register("memo")}
+            {...form.register('memo')}
             rows={4}
             placeholder="준비할 내용이나 참고사항"
             disabled={isPending}
@@ -326,7 +330,7 @@ function CalendarEventForm({
 
       <Button type="submit" className="w-full" size="lg" disabled={isPending}>
         <Plus className="size-4" aria-hidden="true" />
-        {isPending ? "추가 중..." : "일정 추가"}
+        {isPending ? '추가 중...' : '일정 추가'}
       </Button>
     </form>
   );
@@ -355,8 +359,8 @@ function EditCalendarEventForm({
       category: task.category,
       scheduledDate: task.scheduledDate
         ? formatDateKey(task.scheduledDate)
-        : "",
-      memo: task.memo ?? "",
+        : '',
+      memo: task.memo ?? '',
     },
   });
 
@@ -365,21 +369,21 @@ function EditCalendarEventForm({
     startTransition(async () => {
       const result = await weddingPlanApi
         .updateScheduleItem(input)
-        .catch(async (error) => ({
+        .catch(async (error: unknown) => ({
           ok: false as const,
           message: await getApiErrorMessage(
             error,
-            "일정을 수정하지 못했습니다.",
+            '일정을 수정하지 못했습니다.',
           ),
         }));
 
       if (!result.ok) {
-        setFormMessage(result.message ?? "일정을 수정하지 못했습니다.");
+        setFormMessage(result.message ?? '일정을 수정하지 못했습니다.');
         return;
       }
 
       if (!result.data) {
-        setFormMessage("수정된 일정을 불러오지 못했습니다.");
+        setFormMessage('수정된 일정을 불러오지 못했습니다.');
         return;
       }
 
@@ -410,15 +414,15 @@ function EditCalendarEventForm({
           <span className="sr-only">수정 취소</span>
         </Button>
       </div>
-      <input type="hidden" {...form.register("scheduleItemId")} />
-      <input type="hidden" {...form.register("category")} />
+      <input type="hidden" {...form.register('scheduleItemId')} />
+      <input type="hidden" {...form.register('category')} />
       <Field
         label="일정명"
         required
         error={form.formState.errors.title?.message}
       >
         <Input
-          {...form.register("title")}
+          {...form.register('title')}
           disabled={isPending}
           aria-required="true"
           aria-invalid={Boolean(form.formState.errors.title)}
@@ -431,7 +435,7 @@ function EditCalendarEventForm({
       >
         <Input
           type="date"
-          {...form.register("scheduledDate")}
+          {...form.register('scheduledDate')}
           disabled={isPending}
           aria-required="true"
           aria-invalid={Boolean(form.formState.errors.scheduledDate)}
@@ -439,7 +443,7 @@ function EditCalendarEventForm({
       </Field>
       <Field label="메모" optional error={form.formState.errors.memo?.message}>
         <Textarea
-          {...form.register("memo")}
+          {...form.register('memo')}
           rows={4}
           placeholder="준비할 내용이나 참고사항"
           disabled={isPending}
@@ -457,7 +461,7 @@ function EditCalendarEventForm({
       ) : null}
       <Button type="submit" className="w-full" disabled={isPending}>
         <Save className="size-4" aria-hidden="true" />
-        {isPending ? "저장 중..." : "변경사항 저장"}
+        {isPending ? '저장 중...' : '변경사항 저장'}
       </Button>
     </form>
   );

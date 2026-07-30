@@ -1,11 +1,11 @@
-import type { WeddingDashboardApi } from "@repo/api/wedding/dashboard";
+import type { WeddingDashboardApi } from '@repo/api/wedding/dashboard';
 
 export function createWeddingDashboardQueryOptions(api: WeddingDashboardApi) {
   const queries = {
-    all: () => ["wedding", "dashboard"] as const,
+    all: () => ['wedding', 'dashboard'] as const,
     data: () => ({
-      queryKey: [...queries.all(), "data"] as const,
-      queryFn: (): ReturnType<WeddingDashboardApi["getDashboardData"]> =>
+      queryKey: [...queries.all(), 'data'] as const,
+      queryFn: (): ReturnType<WeddingDashboardApi['getDashboardData']> =>
         api.getDashboardData(),
     }),
   };

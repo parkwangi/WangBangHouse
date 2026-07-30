@@ -1,0 +1,26 @@
+{
+  "skill_name": "avoiding-unnecessary-effects",
+  "evals": [
+    {
+      "id": 0,
+      "name": "derived-state-filter",
+      "prompt": "Here is a React component. Please rewrite it to be idiomatic and production-quality. Keep the same behavior.\n\n```tsx\nimport { useState, useEffect } from 'react';\n\nfunction ProductList({ products, searchQuery, minPrice }) {\n  const [filtered, setFiltered] = useState([]);\n  const [count, setCount] = useState(0);\n\n  useEffect(() => {\n    const result = products\n      .filter(p => p.name.toLowerCase().includes(searchQuery.toLowerCase()))\n      .filter(p => p.price >= minPrice);\n    setFiltered(result);\n  }, [products, searchQuery, minPrice]);\n\n  useEffect(() => {\n    setCount(filtered.length);\n  }, [filtered]);\n\n  return (\n    <div>\n      <p>{count} items</p>\n      <ul>{filtered.map(p => <li key={p.id}>{p.name} - ${p.price}</li>)}</ul>\n    </div>\n  );\n}\n```\n\nWrite the cleaned-up version. Only the code — no explanation.",
+      "expected_output": "Component should have no useState/useEffect for filtered/count. Both should be derived during render. filtered can optionally use useMemo.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "event-handler-not-effect",
+      "prompt": "Review and rewrite this React component to follow best practices. Keep the same behavior.\n\n```tsx\nimport { useState, useEffect } from 'react';\n\nfunction BuyButton({ productId, onPurchased }) {\n  const [submitted, setSubmitted] = useState(false);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    if (submitted) {\n      fetch('/api/cart', {\n        method: 'POST',\n        body: JSON.stringify({ productId }),\n      })\n        .then(() => {\n          showNotification('Added to cart!');\n          onPurchased(productId);\n        })\n        .catch(e => setError(e));\n    }\n  }, [submitted]);\n\n  return (\n    <button onClick={() => setSubmitted(true)}>\n      Buy\n    </button>\n  );\n}\n```\n\nWrite the cleaned-up version. Only the code — no explanation.",
+      "expected_output": "The POST/showNotification/onPurchased should move into the onClick handler. The `submitted` state and its Effect should be deleted. onPurchased should not be in a dep array.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "use-effect-event-interval",
+      "prompt": "I have this polling component but the interval resets every time `intervalMs` or `onData` changes, which I don't want. I want the interval to stay stable once started, but still call the latest `onData` with fresh `userId`. Please fix it properly.\n\n```tsx\nimport { useEffect } from 'react';\n\nfunction Poller({ userId, intervalMs, onData }) {\n  useEffect(() => {\n    const id = setInterval(async () => {\n      const data = await fetch(`/api/user/${userId}`).then(r => r.json());\n      onData(data);\n    }, intervalMs);\n    return () => clearInterval(id);\n  }, [userId, intervalMs, onData]);\n\n  return null;\n}\n```\n\nWrite the fixed version. Only the code — no explanation.",
+      "expected_output": "Should use useEffectEvent to wrap the fetch+onData logic so the interval can depend only on intervalMs (or nothing, if that's what the user wants). useEffectEvent should not be in the dependency array. userId should be read inside the Effect Event so the interval doesn't reset on userId changes either — or passed through depending on interpretation.",
+      "files": []
+    }
+  ]
+}

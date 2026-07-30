@@ -1,10 +1,9 @@
-import { weddingPlanApi } from "@/api/server/plan";
-import { weddingPlanQueryOptions } from "@/queries/server/plan";
+import { notFound } from 'next/navigation';
 
-import { WeddingPlanCalendarPage } from "./_components/calendar-page";
-
-import { mapKoreanHolidays } from "./_utils/holidays";
-import { notFound } from "next/navigation";
+import { weddingPlanApi } from '@/api/server/plan';
+import { weddingPlanQueryOptions } from '@/queries/server/plan';
+import { WeddingPlanCalendarPage } from './_components/calendar-page';
+import { mapKoreanHolidays } from './_utils/holidays';
 
 export default async function WeddingPlanPage() {
   const currentYear = new Date().getFullYear();
@@ -13,12 +12,12 @@ export default async function WeddingPlanPage() {
     weddingPlanApi.getKoreanHolidays(currentYear),
   ]);
 
-  if (planResult.status === "rejected") {
+  if (planResult.status === 'rejected') {
     return notFound();
   }
 
   const holidays =
-    holidaysResult.status === "fulfilled"
+    holidaysResult.status === 'fulfilled'
       ? mapKoreanHolidays(holidaysResult.value)
       : [];
 

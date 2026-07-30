@@ -1,40 +1,39 @@
-import "server-only";
-
-import { pool } from "@/server/db/pool";
-
-import { getDday } from "@repo/api/wedding/shared/date";
+import 'server-only';
 
 import type {
   DashboardPayment,
   DashboardScheduleItem,
   WeddingDashboardData,
-} from "@repo/api/wedding/dashboard/types";
+} from '@repo/api/wedding/dashboard/types';
+import { getDday } from '@repo/api/wedding/shared/date';
 
-type BudgetSummaryRow = {
+import { pool } from '@/server/db/pool';
+
+interface BudgetSummaryRow {
   total_estimated_amount: string | null;
   total_contracted_amount: string | null;
   total_paid_amount: string | null;
-};
+}
 
-type CountRow = {
+interface CountRow {
   count: string;
-};
+}
 
-type UpcomingTaskRow = {
+interface UpcomingTaskRow {
   id: string;
   title: string;
   category: string;
   scheduled_date: string | null;
-};
+}
 
-type UpcomingPaymentRow = {
+interface UpcomingPaymentRow {
   id: string;
   title: string;
   category: string;
   payment_due_date: string | null;
   contracted_amount: number | null;
   paid_amount: number;
-};
+}
 
 export async function getWeddingDashboardData(): Promise<WeddingDashboardData> {
   const [

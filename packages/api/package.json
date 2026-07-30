@@ -2,6 +2,7 @@
   "name": "@repo/api",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "exports": {
     "./common/action-result": "./src/common/action-result.ts",
     "./wedding/shared/date": "./src/wedding/shared/date/index.ts",
@@ -23,10 +24,13 @@
     "./wedding/vendors/types": "./src/wedding/vendors/types.ts"
   },
   "scripts": {
-    "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "test": "vitest --passWithNoTests"
+    "lint": "CI=true eslint --flag unstable_native_nodejs_ts_config",
+    "lint:fix": "CI=true eslint --fix --flag unstable_native_nodejs_ts_config",
+    "lint:ox": "oxlint --deny-warnings",
+    "lint:ox:fix": "oxlint --fix",
+    "test": "vitest --passWithNoTests",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "dayjs": "^1.11.21",
@@ -35,9 +39,13 @@
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
     "@types/node": "latest",
-    "eslint": "^9.39.1",
-    "typescript": "latest",
+    "eslint": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
     "vitest": "^4.1.9"
   }
 }

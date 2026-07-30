@@ -1,16 +1,18 @@
-import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+
+import {
+  createWeddingScheduleItemSchema,
+  updateWeddingScheduleItemSchema,
+} from '@repo/api/wedding/plan/schema';
 
 import {
   createWeddingScheduleItem,
   deleteWeddingScheduleItem,
   getWeddingScheduleItems,
   updateWeddingScheduleItem,
-} from "@/server/wedding/plan";
-import {
-  createWeddingScheduleItemSchema,
-  updateWeddingScheduleItemSchema,
-} from "@repo/api/wedding/plan/schema";
+} from '@/server/wedding/plan';
 
 export async function GET() {
   try {
@@ -23,7 +25,7 @@ export async function GET() {
         message:
           error instanceof Error
             ? error.message
-            : "Wedding Plan 데이터를 불러오지 못했습니다.",
+            : 'Wedding Plan 데이터를 불러오지 못했습니다.',
       },
       { status: 500 },
     );
@@ -39,8 +41,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        message: "입력값을 확인해주세요.",
-        errors: parsed.error.flatten().fieldErrors,
+        message: '입력값을 확인해주세요.',
+        errors: z.flattenError(parsed.error).fieldErrors,
       },
       { status: 400 },
     );
@@ -49,7 +51,7 @@ export async function POST(request: Request) {
   try {
     const scheduleItem = await createWeddingScheduleItem(parsed.data);
 
-    revalidatePath("/wedding/plan");
+    revalidatePath('/wedding/plan');
 
     return NextResponse.json({ ok: true, data: scheduleItem });
   } catch (error) {
@@ -59,7 +61,7 @@ export async function POST(request: Request) {
         message:
           error instanceof Error
             ? error.message
-            : "일정을 추가하지 못했습니다.",
+            : '일정을 추가하지 못했습니다.',
       },
       { status: 500 },
     );
@@ -69,11 +71,11 @@ export async function POST(request: Request) {
 export async function DELETE(request: Request) {
   const body = (await request.json()) as { scheduleItemId?: unknown };
 
-  if (typeof body.scheduleItemId !== "string" || !body.scheduleItemId) {
+  if (typeof body.scheduleItemId !== 'string' || !body.scheduleItemId) {
     return NextResponse.json(
       {
         ok: false,
-        message: "삭제할 일정 ID를 확인하지 못했습니다.",
+        message: '삭제할 일정 ID를 확인하지 못했습니다.',
       },
       { status: 400 },
     );
@@ -84,7 +86,7 @@ export async function DELETE(request: Request) {
       scheduleItemId: body.scheduleItemId,
     });
 
-    revalidatePath("/wedding/plan");
+    revalidatePath('/wedding/plan');
 
     return NextResponse.json({ ok: true });
   } catch (error) {
@@ -94,7 +96,7 @@ export async function DELETE(request: Request) {
         message:
           error instanceof Error
             ? error.message
-            : "일정을 삭제하지 못했습니다.",
+            : '일정을 삭제하지 못했습니다.',
       },
       { status: 500 },
     );
@@ -110,8 +112,8 @@ export async function PUT(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        message: "입력값을 확인해주세요.",
-        errors: parsed.error.flatten().fieldErrors,
+        message: '입력값을 확인해주세요.',
+        errors: z.flattenError(parsed.error).fieldErrors,
       },
       { status: 400 },
     );
@@ -120,7 +122,7 @@ export async function PUT(request: Request) {
   try {
     const scheduleItem = await updateWeddingScheduleItem(parsed.data);
 
-    revalidatePath("/wedding/plan");
+    revalidatePath('/wedding/plan');
 
     return NextResponse.json({ ok: true, data: scheduleItem });
   } catch (error) {
@@ -130,7 +132,7 @@ export async function PUT(request: Request) {
         message:
           error instanceof Error
             ? error.message
-            : "일정을 수정하지 못했습니다.",
+            : '일정을 수정하지 못했습니다.',
       },
       { status: 500 },
     );

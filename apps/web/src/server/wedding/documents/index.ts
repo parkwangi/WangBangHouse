@@ -1,10 +1,10 @@
-import "server-only";
+import 'server-only';
 
-import { pool } from "@/server/db/pool";
+import type { DocumentMetadata } from '@repo/api/wedding/documents/types';
 
-import type { DocumentMetadata } from "@repo/api/wedding/documents/types";
+import { pool } from '@/server/db/pool';
 
-type DocumentRow = {
+interface DocumentRow {
   id: string;
   vendor_id: string | null;
   vendor_name: string | null;
@@ -12,7 +12,7 @@ type DocumentRow = {
   related_id: string | null;
   title: string;
   document_type: string;
-  storage_provider: "local" | "s3" | "r2";
+  storage_provider: 'local' | 's3' | 'r2';
   storage_path: string | null;
   original_file_name: string | null;
   mime_type: string | null;
@@ -20,16 +20,16 @@ type DocumentRow = {
   memo: string | null;
   created_at: Date;
   updated_at: Date;
-};
+}
 
-type CreateDocumentParams = {
+interface CreateDocumentParams {
   vendorId?: string;
   relatedType: string;
   relatedId?: string;
   title: string;
   documentType: string;
   memo?: string;
-};
+}
 
 export async function getDocuments() {
   const result = await pool.query<DocumentRow>(
@@ -72,7 +72,13 @@ export async function createDocument(params: CreateDocumentParams) {
     ],
   );
 
-  return mapDocumentRow(result.rows[0]);
+  const [document] = result.rows;
+
+  if (!document) {
+    throw new Error('문서 저장 결과를 찾을 수 없습니다.');
+  }
+
+  return mapDocumentRow(document);
 }
 
 function mapDocumentRow(row: DocumentRow): DocumentMetadata {

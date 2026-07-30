@@ -1,3 +1,3 @@
-import baseConfig from "./base.js";
+import library from './src/library.ts';
 
-export default baseConfig;
+export default library;

@@ -1,13 +1,13 @@
-import { z } from "zod";
-import ky from "ky";
-import type { KyInstance } from "ky";
+import type { KyInstance } from 'ky';
+import ky from 'ky';
+import { z } from 'zod';
 
+import type { ApiActionResult } from '@repo/api/common/action-result';
+import type { CreateVendorInput } from '@repo/api/wedding/vendors/schema';
 import {
   createVendorSchema,
   vendorSchema,
-  type CreateVendorInput,
-} from "@repo/api/wedding/vendors/schema";
-import type { ApiActionResult } from "@repo/api/common/action-result";
+} from '@repo/api/wedding/vendors/schema';
 
 const vendorsResponseSchema = z.object({
   vendors: z.array(vendorSchema),
@@ -21,7 +21,7 @@ export class WeddingVendorsApi {
   }
 
   async getVendors() {
-    const result = await this.client.get("vendors").json();
+    const result = await this.client.get('vendors').json();
 
     return vendorsResponseSchema.parse(result);
   }
@@ -29,6 +29,8 @@ export class WeddingVendorsApi {
   async createVendor(input: CreateVendorInput) {
     const payload = createVendorSchema.parse(input);
 
-    return this.client.post("vendors", { json: payload }).json<ApiActionResult>();
+    return this.client
+      .post('vendors', { json: payload })
+      .json<ApiActionResult>();
   }
 }

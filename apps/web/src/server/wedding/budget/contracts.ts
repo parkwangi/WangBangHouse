@@ -1,19 +1,19 @@
-import "server-only";
+import 'server-only';
 
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import { randomUUID } from "node:crypto";
-import path from "node:path";
+import { randomUUID } from 'node:crypto';
+import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
-import { pool } from "@/server/db/pool";
+import { pool } from '@/server/db/pool';
 
-const contractsDirectory = path.join(process.cwd(), "storage", "contracts");
+const contractsDirectory = path.join(process.cwd(), 'storage', 'contracts');
 
-type ContractRow = {
+interface ContractRow {
   id: string;
   storage_path: string;
   original_file_name: string;
   mime_type: string;
-};
+}
 
 export async function storeBudgetContract(budgetItemId: string, file: File) {
   await mkdir(contractsDirectory, { recursive: true });
@@ -21,7 +21,7 @@ export async function storeBudgetContract(budgetItemId: string, file: File) {
   const extension = getExtension(file.name);
   const storedFileName = `${randomUUID()}${extension}`;
   const absolutePath = path.join(contractsDirectory, storedFileName);
-  const storagePath = path.posix.join("storage", "contracts", storedFileName);
+  const storagePath = path.posix.join('storage', 'contracts', storedFileName);
 
   await writeFile(absolutePath, Buffer.from(await file.arrayBuffer()));
 
@@ -78,5 +78,5 @@ export async function readBudgetContract(documentId: string) {
 
 function getExtension(fileName: string) {
   const extension = path.extname(fileName).toLowerCase();
-  return [".pdf", ".jpg", ".jpeg", ".png"].includes(extension) ? extension : "";
+  return ['.pdf', '.jpg', '.jpeg', '.png'].includes(extension) ? extension : '';
 }

@@ -1,5 +1,5 @@
 export function emptyToUndefined(value: unknown) {
-  if (value === "") {
+  if (value === '') {
     return undefined;
   }
 

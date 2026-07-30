@@ -1,7 +1,7 @@
-import "server-only";
+import 'server-only';
 
-import { WeddingBudgetApi } from "@repo/api/wedding/budget";
+import { WeddingBudgetApi } from '@repo/api/wedding/budget';
 
-import { httpServer } from "@/api/server/http";
+import { httpServer } from '@/api/server/http';
 
 export const weddingBudgetApi = new WeddingBudgetApi({ client: httpServer });

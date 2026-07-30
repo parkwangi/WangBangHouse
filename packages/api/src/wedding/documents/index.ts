@@ -1,14 +1,14 @@
-import { z } from "zod";
-import ky from "ky";
-import type { KyInstance } from "ky";
+import type { KyInstance } from 'ky';
+import ky from 'ky';
+import { z } from 'zod';
 
+import type { ApiActionResult } from '@repo/api/common/action-result';
+import type { CreateDocumentInput } from '@repo/api/wedding/documents/schema';
 import {
   createDocumentSchema,
   documentMetadataSchema,
-  type CreateDocumentInput,
-} from "@repo/api/wedding/documents/schema";
-import { vendorSchema } from "@repo/api/wedding/vendors/schema";
-import type { ApiActionResult } from "@repo/api/common/action-result";
+} from '@repo/api/wedding/documents/schema';
+import { vendorSchema } from '@repo/api/wedding/vendors/schema';
 
 const documentsPageResponseSchema = z.object({
   documents: z.array(documentMetadataSchema),
@@ -23,7 +23,7 @@ export class WeddingDocumentsApi {
   }
 
   async getDocumentsPageData() {
-    const result = await this.client.get("documents").json();
+    const result = await this.client.get('documents').json();
 
     return documentsPageResponseSchema.parse(result);
   }
@@ -31,6 +31,8 @@ export class WeddingDocumentsApi {
   async createDocument(input: CreateDocumentInput) {
     const payload = createDocumentSchema.parse(input);
 
-    return this.client.post("documents", { json: payload }).json<ApiActionResult>();
+    return this.client
+      .post('documents', { json: payload })
+      .json<ApiActionResult>();
   }
 }

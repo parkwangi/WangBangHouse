@@ -1,13 +1,13 @@
-import { DashboardDesktopPage } from "@/app/wedding/dashboard/_components/desktop-page";
-import { getApiErrorMessage } from "@/api/error";
-import { weddingDashboardQueryOptions } from "@/queries/server/dashboard";
+import type { WeddingDashboardData } from '@repo/api/wedding/dashboard/types';
 
-import type { WeddingDashboardData } from "@repo/api/wedding/dashboard/types";
+import { getApiErrorMessage } from '@/api/error';
+import { DashboardDesktopPage } from '@/app/wedding/dashboard/_components/desktop-page';
+import { weddingDashboardQueryOptions } from '@/queries/server/dashboard';
 
-type DashboardPageData = {
+interface DashboardPageData {
   data: WeddingDashboardData;
   setupError: string | null;
-};
+}
 
 const emptyDashboardData: WeddingDashboardData = {
   totalEstimatedAmount: 0,
@@ -40,7 +40,7 @@ async function getDashboardPageData(): Promise<DashboardPageData> {
       data: emptyDashboardData,
       setupError: await getApiErrorMessage(
         error,
-        "Dashboard 데이터를 불러오지 못했습니다.",
+        'Dashboard 데이터를 불러오지 못했습니다.',
       ),
     };
   }

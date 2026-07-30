@@ -1,24 +1,24 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Heart } from "lucide-react";
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Heart } from 'lucide-react';
 
 const routeLabels: Record<string, { section?: string; title: string }> = {
-  "/": { title: "Home" },
-  "/wedding": { title: "Wedding" },
-  "/wedding/dashboard": { section: "Wedding", title: "Dashboard" },
-  "/wedding/plan": { section: "Wedding", title: "Plan" },
-  "/wedding/budget": { section: "Wedding", title: "Budget" },
-  "/wedding/vendors": { section: "Wedding", title: "Vendors" },
-  "/wedding/documents": { section: "Wedding", title: "Documents" },
-  "/archive": { title: "Archive" },
-  "/settings": { title: "Settings" },
+  '/': { title: 'Home' },
+  '/wedding': { title: 'Wedding' },
+  '/wedding/dashboard': { section: 'Wedding', title: 'Dashboard' },
+  '/wedding/plan': { section: 'Wedding', title: 'Plan' },
+  '/wedding/budget': { section: 'Wedding', title: 'Budget' },
+  '/wedding/vendors': { section: 'Wedding', title: 'Vendors' },
+  '/wedding/documents': { section: 'Wedding', title: 'Documents' },
+  '/archive': { title: 'Archive' },
+  '/settings': { title: 'Settings' },
 };
 
 export function AppHeader() {
   const pathname = usePathname();
-  const current = routeLabels[pathname] ?? { title: "Wang Bang" };
+  const current = routeLabels[pathname] ?? { title: 'Wang Bang' };
 
   return (
     <header className="border-border bg-background flex h-16 shrink-0 items-center justify-between border-b px-4 md:px-6">

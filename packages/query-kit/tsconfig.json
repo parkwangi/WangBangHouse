@@ -1,11 +1,11 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
     "types": ["node"],
     "paths": {
       "@repo/query-kit/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*.ts", "eslint.config.mjs"],
+  "include": ["src/**/*.ts"],
   "exclude": ["node_modules"]
 }

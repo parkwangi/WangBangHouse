@@ -3,10 +3,22 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "env": [
+        "DATABASE_URL",
+        "INTERNAL_API_URL",
+        "KASI_SPECIAL_DAY_SERVICE_KEY",
+        "NODE_ENV"
+      ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint"],
+      "env": [
+        "DATABASE_URL",
+        "INTERNAL_API_URL",
+        "KASI_SPECIAL_DAY_SERVICE_KEY",
+        "NODE_ENV"
+      ]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

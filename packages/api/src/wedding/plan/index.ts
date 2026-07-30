@@ -1,17 +1,19 @@
-import { z } from "zod";
-import ky from "ky";
-import type { KyInstance } from "ky";
+import type { KyInstance } from 'ky';
+import ky from 'ky';
+import { z } from 'zod';
 
+import type { ApiActionResult } from '@repo/api/common/action-result';
+import type {
+  CreateWeddingScheduleItemInput,
+  UpdateWeddingScheduleItemInput,
+} from '@repo/api/wedding/plan/schema';
+import type { WeddingScheduleItem } from '@repo/api/wedding/plan/types';
 import {
   createWeddingScheduleItemSchema,
   getKoreanHolidayResponse,
-  weddingScheduleItemSchema,
-  type CreateWeddingScheduleItemInput,
-  type UpdateWeddingScheduleItemInput,
   updateWeddingScheduleItemSchema,
-} from "@repo/api/wedding/plan/schema";
-import type { WeddingScheduleItem } from "@repo/api/wedding/plan/types";
-import type { ApiActionResult } from "@repo/api/common/action-result";
+  weddingScheduleItemSchema,
+} from '@repo/api/wedding/plan/schema';
 
 const weddingPlanResponseSchema = z.object({
   tasks: z.array(weddingScheduleItemSchema),
@@ -25,7 +27,7 @@ export class WeddingPlanApi {
   }
 
   async getPlanData() {
-    const result = await this.client.get("/api/wedding/plan").json();
+    const result = await this.client.get('/api/wedding/plan').json();
 
     return weddingPlanResponseSchema.parse(result);
   }
@@ -34,7 +36,7 @@ export class WeddingPlanApi {
     const payload = createWeddingScheduleItemSchema.parse(input);
 
     return this.client
-      .post("/api/wedding/plan", { json: payload })
+      .post('/api/wedding/plan', { json: payload })
       .json<ApiActionResult<WeddingScheduleItem>>();
   }
 
@@ -42,13 +44,13 @@ export class WeddingPlanApi {
     const payload = updateWeddingScheduleItemSchema.parse(input);
 
     return this.client
-      .put("/api/wedding/plan", { json: payload })
+      .put('/api/wedding/plan', { json: payload })
       .json<ApiActionResult<WeddingScheduleItem>>();
   }
 
   async deleteScheduleItem(scheduleItemId: string) {
     return this.client
-      .delete("/api/wedding/plan", {
+      .delete('/api/wedding/plan', {
         json: {
           scheduleItemId,
         },
@@ -59,11 +61,11 @@ export class WeddingPlanApi {
   async getKoreanHolidays(year: number) {
     const result = await this.client
       .get(
-        "http://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo",
+        'http://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo',
         {
           searchParams: {
             solYear: String(year),
-            numOfRows: "100",
+            numOfRows: '100',
             ServiceKey: process.env.KASI_SPECIAL_DAY_SERVICE_KEY,
           },
         },

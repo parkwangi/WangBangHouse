@@ -4,13 +4,13 @@ This map is for AI agents and contributors who need to find the right place to m
 
 ## Feature Areas
 
-| Area | UI | Route handlers | Server data | Shared contract | Query helpers |
-| --- | --- | --- | --- | --- | --- |
-| Dashboard | `apps/web/src/app/wedding/dashboard` | `apps/web/src/app/api/wedding/dashboard` | `apps/web/src/server/wedding/dashboard` | `packages/api/src/wedding/dashboard` | `packages/query-kit/src/queries/dashboard.ts` |
-| Plan | `apps/web/src/app/wedding/plan` | `apps/web/src/app/api/wedding/plan` | `apps/web/src/server/wedding/plan` | `packages/api/src/wedding/plan` | `packages/query-kit/src/queries/plan.ts` |
-| Budget Ledger | `apps/web/src/app/wedding/budget` | `apps/web/src/app/api/wedding/budget` | `apps/web/src/server/wedding/budget` | `packages/api/src/wedding/budget` | `packages/query-kit/src/queries/budget.ts` |
-| Vendors | `apps/web/src/app/wedding/vendors` | `apps/web/src/app/api/wedding/vendors` | `apps/web/src/server/wedding/vendors` | `packages/api/src/wedding/vendors` | `packages/query-kit/src/queries/vendors.ts` |
-| Documents | `apps/web/src/app/wedding/documents` | `apps/web/src/app/api/wedding/documents` | `apps/web/src/server/wedding/documents` | `packages/api/src/wedding/documents` | `packages/query-kit/src/queries/documents.ts` |
+| Area          | UI                                   | Route handlers                           | Server data                             | Shared contract                      | Query helpers                                 |
+| ------------- | ------------------------------------ | ---------------------------------------- | --------------------------------------- | ------------------------------------ | --------------------------------------------- |
+| Dashboard     | `apps/web/src/app/wedding/dashboard` | `apps/web/src/app/api/wedding/dashboard` | `apps/web/src/server/wedding/dashboard` | `packages/api/src/wedding/dashboard` | `packages/query-kit/src/queries/dashboard.ts` |
+| Plan          | `apps/web/src/app/wedding/plan`      | `apps/web/src/app/api/wedding/plan`      | `apps/web/src/server/wedding/plan`      | `packages/api/src/wedding/plan`      | `packages/query-kit/src/queries/plan.ts`      |
+| Budget Ledger | `apps/web/src/app/wedding/budget`    | `apps/web/src/app/api/wedding/budget`    | `apps/web/src/server/wedding/budget`    | `packages/api/src/wedding/budget`    | `packages/query-kit/src/queries/budget.ts`    |
+| Vendors       | `apps/web/src/app/wedding/vendors`   | `apps/web/src/app/api/wedding/vendors`   | `apps/web/src/server/wedding/vendors`   | `packages/api/src/wedding/vendors`   | `packages/query-kit/src/queries/vendors.ts`   |
+| Documents     | `apps/web/src/app/wedding/documents` | `apps/web/src/app/api/wedding/documents` | `apps/web/src/server/wedding/documents` | `packages/api/src/wedding/documents` | `packages/query-kit/src/queries/documents.ts` |
 
 ## Shared UI
 

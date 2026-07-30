@@ -1,7 +1,7 @@
-import ky from "ky";
-import type { KyInstance } from "ky";
+import type { KyInstance } from 'ky';
+import ky from 'ky';
 
-import { weddingDashboardDataSchema } from "@repo/api/wedding/dashboard/schema";
+import { weddingDashboardDataSchema } from '@repo/api/wedding/dashboard/schema';
 
 export class WeddingDashboardApi {
   private client: KyInstance;
@@ -11,7 +11,7 @@ export class WeddingDashboardApi {
   }
 
   async getDashboardData() {
-    const result = await this.client.get("dashboard").json();
+    const result = await this.client.get('dashboard').json();
 
     return weddingDashboardDataSchema.parse(result);
   }

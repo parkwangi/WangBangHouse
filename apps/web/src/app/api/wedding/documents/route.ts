@@ -1,13 +1,18 @@
-import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
 
-import { createDocument, getDocuments } from "@/server/wedding/documents";
-import { createDocumentSchema } from "@repo/api/wedding/documents/schema";
-import { getVendors } from "@/server/wedding/vendors";
+import { createDocumentSchema } from '@repo/api/wedding/documents/schema';
+
+import { createDocument, getDocuments } from '@/server/wedding/documents';
+import { getVendors } from '@/server/wedding/vendors';
 
 export async function GET() {
   try {
-    const [documents, vendors] = await Promise.all([getDocuments(), getVendors()]);
+    const [documents, vendors] = await Promise.all([
+      getDocuments(),
+      getVendors(),
+    ]);
 
     return NextResponse.json({ documents, vendors });
   } catch (error) {
@@ -16,7 +21,7 @@ export async function GET() {
         message:
           error instanceof Error
             ? error.message
-            : "Documents 데이터를 불러오지 못했습니다.",
+            : 'Documents 데이터를 불러오지 못했습니다.',
       },
       { status: 500 },
     );
@@ -30,8 +35,8 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        message: "입력값을 확인해주세요.",
-        errors: parsed.error.flatten().fieldErrors,
+        message: '입력값을 확인해주세요.',
+        errors: z.flattenError(parsed.error).fieldErrors,
       },
       { status: 400 },
     );
@@ -40,7 +45,7 @@ export async function POST(request: Request) {
   try {
     await createDocument(parsed.data);
 
-    revalidatePath("/wedding/documents");
+    revalidatePath('/wedding/documents');
 
     return NextResponse.json({ ok: true });
   } catch (error) {
@@ -50,7 +55,7 @@ export async function POST(request: Request) {
         message:
           error instanceof Error
             ? error.message
-            : "문서 메타데이터를 추가하지 못했습니다.",
+            : '문서 메타데이터를 추가하지 못했습니다.',
       },
       { status: 500 },
     );

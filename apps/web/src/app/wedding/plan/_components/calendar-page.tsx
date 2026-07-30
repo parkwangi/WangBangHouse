@@ -1,31 +1,30 @@
-"use client";
+'use client';
 
-import { CheckCircle2, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { CheckCircle2, Plus } from 'lucide-react';
 
-import { Button } from "@repo/ui/components/button";
+import type { WeddingScheduleItem } from '@repo/api/wedding/plan/types';
+import {
+  dayjs,
+  formatDateKey,
+  formatReadableDate,
+} from '@repo/api/wedding/shared/date';
+import { Button } from '@repo/ui/components/button';
+import { Calendar } from '@repo/ui/components/calendar';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@repo/ui/components/card";
-import { Calendar } from "@repo/ui/components/calendar";
-import { cn } from "@repo/ui/lib/utils";
+} from '@repo/ui/components/card';
+import { cn } from '@repo/ui/lib/utils';
 
-import { TaskDialog } from "@/app/wedding/plan/_components/task-dialog";
-import {
-  dayjs,
-  formatDateKey,
-  formatReadableDate,
-} from "@repo/api/wedding/shared/date";
+import { TaskDialog } from '@/app/wedding/plan/_components/task-dialog';
 
-import type { WeddingScheduleItem } from "@repo/api/wedding/plan/types";
-
-const weekdayLabels = ["일", "월", "화", "수", "목", "금", "토"];
+const weekdayLabels = ['일', '월', '화', '수', '목', '금', '토'];
 
 type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   day: {
@@ -34,19 +33,19 @@ type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children?: ReactNode;
 };
 
-type WeddingPlanCalendarPageProps = {
+interface WeddingPlanCalendarPageProps {
   tasks: WeddingScheduleItem[];
   holidays: { date: string; name: string }[];
-};
+}
 
-type ToastState = {
+interface ToastState {
   id: number;
   message: string;
-};
+}
 
-type CalendarHoliday = {
+interface CalendarHoliday {
   name: string;
-};
+}
 
 export function WeddingPlanCalendarPage({
   tasks,
@@ -129,7 +128,7 @@ export function WeddingPlanCalendarPage({
     ]);
     setIsDialogOpen(false);
     router.refresh();
-    showToast("일정이 추가되었습니다.");
+    showToast('일정이 추가되었습니다.');
   }
 
   function handleTaskDeleted(taskId: string) {
@@ -143,7 +142,7 @@ export function WeddingPlanCalendarPage({
     });
     setIsDialogOpen(false);
     router.refresh();
-    showToast("일정이 삭제되었습니다.");
+    showToast('일정이 삭제되었습니다.');
   }
 
   function handleTaskUpdated(task: WeddingScheduleItem) {
@@ -161,7 +160,7 @@ export function WeddingPlanCalendarPage({
       setCalendarMonth(dayjs(task.scheduledDate).toDate());
     }
     router.refresh();
-    showToast("일정이 수정되었습니다.");
+    showToast('일정이 수정되었습니다.');
   }
 
   return (
@@ -188,29 +187,29 @@ export function WeddingPlanCalendarPage({
                 onMonthChange={setCalendarMonth}
                 onDayClick={selectDate}
                 formatters={{
-                  formatCaption: (date) => dayjs(date).format("YYYY년 M월"),
+                  formatCaption: (date) => dayjs(date).format('YYYY년 M월'),
                   formatWeekdayName: (date) =>
-                    weekdayLabels[date.getDay()] ?? "",
+                    weekdayLabels[date.getDay()] ?? '',
                 }}
                 className="w-full p-0"
                 classNames={{
-                  root: "w-full",
-                  months: "w-full",
-                  month: "w-full gap-5",
-                  month_caption: "h-12 px-12",
-                  caption_label: "text-base font-semibold",
-                  nav: "top-1",
-                  button_previous: "size-10",
-                  button_next: "size-10",
-                  month_grid: "w-full",
+                  root: 'w-full',
+                  months: 'w-full',
+                  month: 'w-full gap-5',
+                  month_caption: 'h-12 px-12',
+                  caption_label: 'text-base font-semibold',
+                  nav: 'top-1',
+                  button_previous: 'size-10',
+                  button_next: 'size-10',
+                  month_grid: 'w-full',
                   weekday:
-                    "h-10 text-sm first:text-red-600 last:text-blue-600 dark:first:text-red-400 dark:last:text-blue-400",
-                  week: "flex w-full",
-                  day: "border-border -ml-px -mt-px h-24 flex-1 border sm:h-28 lg:h-32",
+                    'h-10 text-sm first:text-red-600 last:text-blue-600 dark:first:text-red-400 dark:last:text-blue-400',
+                  week: 'flex w-full',
+                  day: 'border-border -ml-px -mt-px h-24 flex-1 border sm:h-28 lg:h-32',
                   day_button:
-                    "!flex h-full w-full !flex-col !items-start !justify-start rounded-md p-2 text-left text-base font-medium sm:text-lg",
+                    '!flex h-full w-full !flex-col !items-start !justify-start rounded-md p-2 text-left text-base font-medium sm:text-lg',
                   selected:
-                    "!bg-accent !text-foreground !ring-2 !ring-inset !ring-primary hover:!bg-accent hover:!text-foreground focus:!bg-accent focus:!text-foreground",
+                    '!bg-accent !text-foreground !ring-2 !ring-inset !ring-primary hover:!bg-accent hover:!text-foreground focus:!bg-accent focus:!text-foreground',
                 }}
                 components={{
                   DayButton: (props) => (
@@ -231,7 +230,7 @@ export function WeddingPlanCalendarPage({
               <CardDescription>
                 {selectedTasks.length > 0
                   ? `${selectedTasks.length}개 일정`
-                  : "등록된 일정 없음"}
+                  : '등록된 일정 없음'}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -262,7 +261,12 @@ export function WeddingPlanCalendarPage({
           </Card>
         </section>
       </div>
-      <Toast toast={toast} onClose={() => setToast(null)} />
+      <Toast
+        toast={toast}
+        onClose={() => {
+          setToast(null);
+        }}
+      />
     </main>
   );
 }
@@ -285,18 +289,18 @@ function CalendarDayButton({
   const isSunday = dayOfWeek === 0;
   const isSaturday = dayOfWeek === 6;
   const isSelected =
-    props["aria-selected"] === true || props["aria-selected"] === "true";
+    props['aria-selected'] === true || props['aria-selected'] === 'true';
 
   return (
     <button type="button" className={className} {...props}>
       <span
         className={cn(
           isSelected
-            ? "text-primary font-semibold"
+            ? 'text-primary font-semibold'
             : holiday || isSunday
-              ? "text-red-600 dark:text-red-400"
+              ? 'text-red-600 dark:text-red-400'
               : isSaturday
-                ? "text-blue-600 dark:text-blue-400"
+                ? 'text-blue-600 dark:text-blue-400'
                 : undefined,
         )}
       >
@@ -305,8 +309,8 @@ function CalendarDayButton({
       {holiday ? (
         <span
           className={cn(
-            "mt-1 block w-full truncate text-[11px] leading-4 font-medium",
-            "text-red-600 dark:text-red-400",
+            'mt-1 block w-full truncate text-[11px]/4 font-medium',
+            'text-red-600 dark:text-red-400',
           )}
         >
           {holiday.name}
@@ -317,13 +321,13 @@ function CalendarDayButton({
           {dateTasks.slice(0, 2).map((task) => (
             <span
               key={task.id}
-              className="bg-secondary text-secondary-foreground block truncate rounded-sm px-1.5 py-0.5 text-[11px] leading-4 font-normal sm:text-xs"
+              className="bg-secondary text-secondary-foreground block truncate rounded-sm px-1.5 py-0.5 text-[11px]/4 font-normal sm:text-xs"
             >
               {task.title}
             </span>
           ))}
           {dateTasks.length > 2 ? (
-            <span className="text-muted-foreground text-[11px] leading-4 font-normal">
+            <span className="text-muted-foreground text-[11px]/4 font-normal">
               +{dateTasks.length - 2}
             </span>
           ) : null}
@@ -347,7 +351,9 @@ function Toast({
 
     const timeoutId = window.setTimeout(onClose, 2500);
 
-    return () => window.clearTimeout(timeoutId);
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
   }, [toast, onClose]);
 
   if (!toast) {

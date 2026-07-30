@@ -1,11 +1,11 @@
-import type { WeddingPlanApi } from "@repo/api/wedding/plan";
+import type { WeddingPlanApi } from '@repo/api/wedding/plan';
 
 export function createWeddingPlanQueryOptions(api: WeddingPlanApi) {
   const queries = {
-    all: () => ["wedding", "plan"] as const,
+    all: () => ['wedding', 'plan'] as const,
     data: () => ({
-      queryKey: [...queries.all(), "data"] as const,
-      queryFn: (): ReturnType<WeddingPlanApi["getPlanData"]> =>
+      queryKey: [...queries.all(), 'data'] as const,
+      queryFn: (): ReturnType<WeddingPlanApi['getPlanData']> =>
         api.getPlanData(),
     }),
   };

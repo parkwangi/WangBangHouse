@@ -1,8 +1,8 @@
-import { isHTTPError } from "ky";
+import { isHTTPError } from 'ky';
 
-type ApiErrorResponse = {
+interface ApiErrorResponse {
   message?: string;
-};
+}
 
 export async function getApiErrorMessage(
   error: unknown,
@@ -12,9 +12,9 @@ export async function getApiErrorMessage(
     return error instanceof Error ? error.message : fallbackMessage;
   }
 
-  const body = (await error.response.json().catch(() => null)) as
-    | ApiErrorResponse
-    | null;
+  const body = (await error.response
+    .json()
+    .catch(() => null)) as ApiErrorResponse | null;
 
   return body?.message ?? fallbackMessage;
 }

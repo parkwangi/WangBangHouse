@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
 
-import { readBudgetContract } from "@/server/wedding/budget/contracts";
+import { readBudgetContract } from '@/server/wedding/budget/contracts';
 
 export async function GET(
   _request: Request,
@@ -11,16 +11,16 @@ export async function GET(
 
   if (!contract) {
     return NextResponse.json(
-      { message: "계약서를 찾을 수 없습니다." },
+      { message: '계약서를 찾을 수 없습니다.' },
       { status: 404 },
     );
   }
 
   return new Response(new Uint8Array(contract.content), {
     headers: {
-      "Content-Type": contract.mime_type || "application/octet-stream",
-      "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(contract.original_file_name)}`,
-      "X-Content-Type-Options": "nosniff",
+      'Content-Type': contract.mime_type || 'application/octet-stream',
+      'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(contract.original_file_name)}`,
+      'X-Content-Type-Options': 'nosniff',
     },
   });
 }

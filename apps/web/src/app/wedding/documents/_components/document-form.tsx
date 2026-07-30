@@ -1,30 +1,30 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
+import { useForm } from 'react-hook-form';
 
-import { Button } from "@repo/ui/components/button";
+import type {
+  CreateDocumentFormInput,
+  CreateDocumentInput,
+} from '@repo/api/wedding/documents/schema';
+import { createDocumentSchema } from '@repo/api/wedding/documents/schema';
+import { Button } from '@repo/ui/components/button';
 
-import { weddingDocumentsApi } from "@/api/client/documents";
-import { getApiErrorMessage } from "@/api/error";
-import {
-  createDocumentSchema,
-  type CreateDocumentFormInput,
-  type CreateDocumentInput,
-} from "@repo/api/wedding/documents/schema";
+import { weddingDocumentsApi } from '@/api/client/documents';
+import { getApiErrorMessage } from '@/api/error';
 
-type VendorOption = {
+interface VendorOption {
   id: string;
   name: string;
-};
+}
 
-type DocumentFormProps = {
+interface DocumentFormProps {
   vendors: VendorOption[];
   disabled?: boolean;
-};
+}
 
 export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
   const router = useRouter();
@@ -34,12 +34,12 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
   const form = useForm<CreateDocumentFormInput, unknown, CreateDocumentInput>({
     resolver: zodResolver(createDocumentSchema),
     defaultValues: {
-      title: "",
-      documentType: "",
-      vendorId: "",
-      relatedType: "wedding",
-      relatedId: "",
-      memo: "",
+      title: '',
+      documentType: '',
+      vendorId: '',
+      relatedType: 'wedding',
+      relatedId: '',
+      memo: '',
     },
   });
 
@@ -49,13 +49,16 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
     startTransition(async () => {
       const result = await weddingDocumentsApi
         .createDocument(input)
-        .catch(async (error) => ({
-        ok: false as const,
-        message: await getApiErrorMessage(error, "문서를 추가하지 못했습니다."),
-      }));
+        .catch(async (error: unknown) => ({
+          ok: false as const,
+          message: await getApiErrorMessage(
+            error,
+            '문서를 추가하지 못했습니다.',
+          ),
+        }));
 
       if (!result.ok) {
-        setFormMessage(result.message ?? "문서를 추가하지 못했습니다.");
+        setFormMessage(result.message ?? '문서를 추가하지 못했습니다.');
         return;
       }
 
@@ -73,7 +76,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
       <div className="grid gap-3 md:grid-cols-[1fr_180px_220px]">
         <Field label="문서 제목" error={form.formState.errors.title?.message}>
           <input
-            {...form.register("title")}
+            {...form.register('title')}
             placeholder="예: 예식장 계약서"
             disabled={disabled || isPending}
             className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
@@ -85,7 +88,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
           error={form.formState.errors.documentType?.message}
         >
           <input
-            {...form.register("documentType")}
+            {...form.register('documentType')}
             placeholder="계약서"
             disabled={disabled || isPending}
             className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
@@ -94,7 +97,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
 
         <Field label="업체" error={form.formState.errors.vendorId?.message}>
           <select
-            {...form.register("vendorId")}
+            {...form.register('vendorId')}
             disabled={disabled || isPending}
             className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
           >
@@ -114,7 +117,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
           error={form.formState.errors.relatedType?.message}
         >
           <input
-            {...form.register("relatedType")}
+            {...form.register('relatedType')}
             placeholder="wedding"
             disabled={disabled || isPending}
             className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
@@ -123,7 +126,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
 
         <Field label="관련 ID" error={form.formState.errors.relatedId?.message}>
           <input
-            {...form.register("relatedId")}
+            {...form.register('relatedId')}
             placeholder="관련 예산 항목이나 업체 ID"
             disabled={disabled || isPending}
             className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
@@ -133,7 +136,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
 
       <Field label="메모" error={form.formState.errors.memo?.message}>
         <textarea
-          {...form.register("memo")}
+          {...form.register('memo')}
           rows={3}
           placeholder="문서 확인 사항이나 보관 위치를 적어두세요."
           disabled={disabled || isPending}
@@ -148,7 +151,7 @@ export function DocumentForm({ vendors, disabled = false }: DocumentFormProps) {
       <div className="flex justify-end">
         <Button type="submit" disabled={disabled || isPending}>
           <Plus className="size-4" aria-hidden="true" />
-          {isPending ? "추가 중" : "문서 추가"}
+          {isPending ? '추가 중' : '문서 추가'}
         </Button>
       </div>
     </form>

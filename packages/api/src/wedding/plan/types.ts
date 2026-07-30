@@ -1,4 +1,4 @@
-export type WeddingScheduleItem = {
+export interface WeddingScheduleItem {
   id: string;
   title: string;
   category: string;
@@ -6,4 +6,4 @@ export type WeddingScheduleItem = {
   memo: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}

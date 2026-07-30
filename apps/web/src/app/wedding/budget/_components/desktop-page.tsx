@@ -4,19 +4,19 @@ import {
   FileText,
   ReceiptText,
   Wallet,
-} from "lucide-react";
+} from 'lucide-react';
 
-import { BudgetItemForm } from "@/app/wedding/budget/_components/budget-item-form";
-import { formatShortDate } from "@repo/api/wedding/shared/date";
-import { cn } from "@repo/ui/lib/utils";
+import type { BudgetItem, BudgetSummary } from '@repo/api/wedding/budget/types';
+import { formatShortDate } from '@repo/api/wedding/shared/date';
+import { cn } from '@repo/ui/lib/utils';
 
-import type { BudgetItem, BudgetSummary } from "@repo/api/wedding/budget/types";
+import { BudgetItemForm } from '@/app/wedding/budget/_components/budget-item-form';
 
-type WeddingBudgetDesktopPageProps = {
+interface WeddingBudgetDesktopPageProps {
   items: BudgetItem[];
   summary: BudgetSummary;
   setupError: string | null;
-};
+}
 
 export function WeddingBudgetDesktopPage({
   items,
@@ -66,17 +66,17 @@ export function WeddingBudgetDesktopPage({
 function SummaryGrid({ summary }: { summary: BudgetSummary }) {
   const cards = [
     {
-      label: "총 예상",
+      label: '총 예상',
       value: summary.totalEstimatedAmount,
       icon: CircleDollarSign,
     },
     {
-      label: "총 계약",
+      label: '총 계약',
       value: summary.totalContractedAmount,
       icon: ReceiptText,
     },
-    { label: "결제 완료", value: summary.totalPaidAmount, icon: Wallet },
-    { label: "남은 결제", value: summary.remainingAmount, icon: CalendarClock },
+    { label: '결제 완료', value: summary.totalPaidAmount, icon: Wallet },
+    { label: '남은 결제', value: summary.remainingAmount, icon: CalendarClock },
   ];
 
   return (
@@ -217,7 +217,7 @@ function ContractLink({ item }: { item: BudgetItem }) {
       className="text-primary inline-flex max-w-full items-center gap-1 text-xs font-medium hover:underline"
     >
       <FileText className="size-3.5 shrink-0" aria-hidden="true" />
-      <span className="truncate">{item.contractFileName ?? "계약서"}</span>
+      <span className="truncate">{item.contractFileName ?? '계약서'}</span>
     </a>
   );
 }
@@ -227,18 +227,18 @@ function StatusLabel({ item }: { item: BudgetItem }) {
   const hasContract = item.contractedAmount !== null;
   const label =
     remaining === 0 && item.paidAmount > 0
-      ? "결제 완료"
+      ? '결제 완료'
       : hasContract
-        ? "계약"
-        : "예상";
+        ? '계약'
+        : '예상';
 
   return (
     <span
       className={cn(
-        "inline-flex h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium",
-        label === "결제 완료"
-          ? "bg-primary/10 text-primary"
-          : "bg-muted text-muted-foreground",
+        'inline-flex h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium',
+        label === '결제 완료'
+          ? 'bg-primary/10 text-primary'
+          : 'bg-muted text-muted-foreground',
       )}
     >
       {label}
@@ -256,8 +256,8 @@ function AmountCell({
   return (
     <td
       className={cn(
-        "px-4 py-3 text-right align-top tabular-nums",
-        emphasized && "font-semibold",
+        'px-4 py-3 text-right align-top tabular-nums',
+        emphasized && 'font-semibold',
       )}
     >
       {formatCurrency(value)}
@@ -277,7 +277,7 @@ function MobileAmount({
   return (
     <div>
       <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className={cn("mt-1 tabular-nums", emphasized && "font-semibold")}>
+      <dd className={cn('mt-1 tabular-nums', emphasized && 'font-semibold')}>
         {formatCurrency(value)}
       </dd>
     </div>
@@ -306,11 +306,11 @@ function getRemainingAmount(item: BudgetItem) {
 }
 
 function formatCurrency(value: number | null) {
-  if (value === null) return "-";
-  return `${new Intl.NumberFormat("ko-KR").format(value)}원`;
+  if (value === null) return '-';
+  return `${new Intl.NumberFormat('ko-KR').format(value)}원`;
 }
 
 function formatPaymentDate(date: string | null) {
-  if (!date) return "-";
+  if (!date) return '-';
   return formatShortDate(date);
 }

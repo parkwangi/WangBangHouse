@@ -1,4 +1,4 @@
-export type Vendor = {
+export interface Vendor {
   id: string;
   name: string;
   category: string;
@@ -7,4 +7,4 @@ export type Vendor = {
   memo: string | null;
   createdAt: string;
   updatedAt: string;
-};
+}
