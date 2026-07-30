@@ -4,13 +4,16 @@ This map is for AI agents and contributors who need to find the right place to m
 
 ## Feature Areas
 
-| Area          | UI                                   | Route handlers                           | Server data                             | Shared contract                      | Query helpers                                 |
-| ------------- | ------------------------------------ | ---------------------------------------- | --------------------------------------- | ------------------------------------ | --------------------------------------------- |
-| Dashboard     | `apps/web/src/app/wedding/dashboard` | `apps/web/src/app/api/wedding/dashboard` | `apps/web/src/server/wedding/dashboard` | `packages/api/src/wedding/dashboard` | `packages/query-kit/src/queries/dashboard.ts` |
-| Plan          | `apps/web/src/app/wedding/plan`      | `apps/web/src/app/api/wedding/plan`      | `apps/web/src/server/wedding/plan`      | `packages/api/src/wedding/plan`      | `packages/query-kit/src/queries/plan.ts`      |
-| Budget Ledger | `apps/web/src/app/wedding/budget`    | `apps/web/src/app/api/wedding/budget`    | `apps/web/src/server/wedding/budget`    | `packages/api/src/wedding/budget`    | `packages/query-kit/src/queries/budget.ts`    |
-| Vendors       | `apps/web/src/app/wedding/vendors`   | `apps/web/src/app/api/wedding/vendors`   | `apps/web/src/server/wedding/vendors`   | `packages/api/src/wedding/vendors`   | `packages/query-kit/src/queries/vendors.ts`   |
-| Documents     | `apps/web/src/app/wedding/documents` | `apps/web/src/app/api/wedding/documents` | `apps/web/src/server/wedding/documents` | `packages/api/src/wedding/documents` | `packages/query-kit/src/queries/documents.ts` |
+| Area          | UI                                          | Route handlers                                    | Application module                              | Persistence                                   | Shared contract                      |
+| ------------- | ------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- | --------------------------------------------- | ------------------------------------ |
+| Dashboard     | `apps/web/src/app/(main)/wedding/dashboard` | `apps/web/src/app/(server)/api/wedding/dashboard` | `apps/web/src/application/wedding/dashboard.ts` | `packages/repositories/src/wedding/dashboard` | `packages/api/src/wedding/dashboard` |
+| Plan          | `apps/web/src/app/(main)/wedding/plan`      | `apps/web/src/app/(server)/api/wedding/plan`      | `apps/web/src/application/wedding/plan.ts`      | `packages/repositories/src/wedding/plan`      | `packages/api/src/wedding/plan`      |
+| Budget Ledger | `apps/web/src/app/(main)/wedding/budget`    | `apps/web/src/app/(server)/api/wedding/budget`    | `apps/web/src/application/wedding/budget.ts`    | `packages/repositories/src/wedding/budget`    | `packages/api/src/wedding/budget`    |
+| Vendors       | `apps/web/src/app/(main)/wedding/vendors`   | `apps/web/src/app/(server)/api/wedding/vendors`   | `apps/web/src/application/wedding/vendors.ts`   | `packages/repositories/src/wedding/vendors`   | `packages/api/src/wedding/vendors`   |
+| Documents     | `apps/web/src/app/(main)/wedding/documents` | `apps/web/src/app/(server)/api/wedding/documents` | `apps/web/src/application/wedding/documents.ts` | `packages/repositories/src/wedding/documents` | `packages/api/src/wedding/documents` |
+
+The Korean public-holiday integration is isolated in
+`apps/web/src/adapters/kasi/get-korean-holidays.ts`.
 
 ## Shared UI
 
@@ -25,17 +28,19 @@ This map is for AI agents and contributors who need to find the right place to m
 - Migration runner: `scripts/db/migrate.mjs`.
 - Development seed: `scripts/db/seed-dev.mjs`.
 
-When a database column or table changes, update the related domain schema/type, server SQL, route handler behavior, and UI assumptions together.
+When a database column or table changes, update the related domain schema/type,
+application query, repository SQL, Route Handler behavior, and UI assumptions
+together.
 
 ## Common Change Paths
 
 ### Add a field to a wedding entity
 
 1. Add an append-only migration in `database/migrations`.
-2. Update the relevant `packages/api/src/wedding/*/schema.ts`.
+2. Update the relevant `packages/validator/src/wedding/*` input contract and `packages/api/src/wedding/*/schema.ts` response model.
 3. Update the related `types.ts` or inferred types if needed.
-4. Update server SQL in `apps/web/src/server/wedding/*`.
-5. Update API route parsing/serialization if needed.
+4. Update server SQL in `packages/repositories/src/wedding/*`.
+5. Update the application query and API route parsing/serialization if needed.
 6. Update client API and query helpers if the response shape changes.
 7. Update the page and form components.
 
@@ -49,6 +54,6 @@ When a database column or table changes, update the related domain schema/type, 
 ### Add a new app page
 
 1. Add the route under `apps/web/src/app`.
-2. Keep server-side data loading in server modules where possible.
+2. Load server-rendered data through `apps/web/src/application`; do not call the app's own Route Handlers over HTTP.
 3. Keep reusable primitives in `packages/ui`; keep feature-specific components near the route.
 4. Add query helpers when client-side fetching or caching is needed.

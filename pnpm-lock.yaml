@@ -77,12 +77,24 @@ importers:
       '@repo/api':
         specifier: workspace:*
         version: link:../../packages/api
+      '@repo/constants':
+        specifier: workspace:*
+        version: link:../../packages/constants
+      '@repo/env':
+        specifier: workspace:*
+        version: link:../../packages/env
       '@repo/query-kit':
         specifier: workspace:*
         version: link:../../packages/query-kit
+      '@repo/repositories':
+        specifier: workspace:*
+        version: link:../../packages/repositories
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@repo/validator':
+        specifier: workspace:*
+        version: link:../../packages/validator
       dayjs:
         specifier: ^1.11.21
         version: 1.11.21
@@ -95,9 +107,6 @@ importers:
       next:
         specifier: latest
         version: 16.2.9(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      pg:
-        specifier: ^8.22.0
-        version: 8.22.0
       react:
         specifier: latest
         version: 19.2.7
@@ -107,6 +116,9 @@ importers:
       react-hook-form:
         specifier: ^7.80.0
         version: 7.80.0(react@19.2.7)
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
       zod:
         specifier: ^4.4.3
         version: 4.4.3
@@ -132,9 +144,6 @@ importers:
       '@types/node':
         specifier: latest
         version: 26.0.1
-      '@types/pg':
-        specifier: ^8.20.0
-        version: 8.20.0
       '@types/react':
         specifier: latest
         version: 19.2.17
@@ -159,9 +168,15 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.9(@types/node@26.0.1)(vite@8.1.0(@types/node@26.0.1)(jiti@2.7.0))
 
   packages/api:
     dependencies:
+      '@repo/validator':
+        specifier: workspace:*
+        version: link:../validator
       dayjs:
         specifier: ^1.11.21
         version: 1.11.21
@@ -303,6 +318,70 @@ importers:
         specifier: workspace:*
         version: link:../prettier-config
 
+  packages/constants:
+    devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../configs/eslint-config
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../configs/oxlint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../configs/typescript-config
+      '@types/node':
+        specifier: latest
+        version: 26.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.8.0(jiti@2.7.0)
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.75.0(oxlint-tsgolint@7.0.2001)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2001
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.9(@types/node@26.1.2)(vite@8.1.0(@types/node@26.1.2)(jiti@2.7.0))
+
+  packages/env:
+    dependencies:
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+    devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../configs/eslint-config
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../configs/oxlint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../configs/typescript-config
+      '@types/node':
+        specifier: latest
+        version: 26.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.8.0(jiti@2.7.0)
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.75.0(oxlint-tsgolint@7.0.2001)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2001
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.9(@types/node@26.1.2)(vite@8.1.0(@types/node@26.1.2)(jiti@2.7.0))
+
   packages/query-kit:
     dependencies:
       '@repo/api':
@@ -336,6 +415,55 @@ importers:
       vitest:
         specifier: ^4.1.9
         version: 4.1.9(@types/node@26.1.1)(vite@8.1.0(@types/node@26.1.1)(jiti@2.7.0))
+
+  packages/repositories:
+    dependencies:
+      '@repo/api':
+        specifier: workspace:*
+        version: link:../api
+      '@repo/constants':
+        specifier: workspace:*
+        version: link:../constants
+      '@repo/env':
+        specifier: workspace:*
+        version: link:../env
+      pg:
+        specifier: ^8.22.0
+        version: 8.22.0
+      server-only:
+        specifier: ^0.0.1
+        version: 0.0.1
+    devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../configs/eslint-config
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../configs/oxlint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../configs/typescript-config
+      '@types/node':
+        specifier: latest
+        version: 26.1.2
+      '@types/pg':
+        specifier: ^8.20.0
+        version: 8.20.0
+      eslint:
+        specifier: 'catalog:'
+        version: 10.8.0(jiti@2.7.0)
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.75.0(oxlint-tsgolint@7.0.2001)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2001
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.9(@types/node@26.1.2)(vite@8.1.0(@types/node@26.1.2)(jiti@2.7.0))
 
   packages/ui:
     dependencies:
@@ -403,6 +531,40 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+
+  packages/validator:
+    dependencies:
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+    devDependencies:
+      '@repo/eslint-config':
+        specifier: workspace:*
+        version: link:../configs/eslint-config
+      '@repo/oxlint-config':
+        specifier: workspace:*
+        version: link:../configs/oxlint-config
+      '@repo/typescript-config':
+        specifier: workspace:*
+        version: link:../configs/typescript-config
+      '@types/node':
+        specifier: latest
+        version: 26.1.2
+      eslint:
+        specifier: 'catalog:'
+        version: 10.8.0(jiti@2.7.0)
+      oxlint:
+        specifier: 'catalog:'
+        version: 1.75.0(oxlint-tsgolint@7.0.2001)
+      oxlint-tsgolint:
+        specifier: 'catalog:'
+        version: 7.0.2001
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: ^4.1.9
+        version: 4.1.9(@types/node@26.1.2)(vite@8.1.0(@types/node@26.1.2)(jiti@2.7.0))
 
 packages:
 
@@ -2948,6 +3110,9 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  server-only@0.0.1:
+    resolution: {integrity: sha512-qepMx2JxAa5jjfzxG79yPPq+8BuFToHd1hm7kI+Z4zAq1ftQiP7HcxMhDDItrbtwVeLg/cY2JnKnrcFkmiswNA==}
+
   set-function-length@1.2.2:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
     engines: {node: '>= 0.4'}
@@ -4195,7 +4360,7 @@ snapshots:
 
   '@types/pg@8.20.0':
     dependencies:
-      '@types/node': 26.0.1
+      '@types/node': 26.1.2
       pg-protocol: 1.15.0
       pg-types: 2.2.0
 
@@ -5828,6 +5993,8 @@ snapshots:
   semver@6.3.1: {}
 
   semver@7.8.5: {}
+
+  server-only@0.0.1: {}
 
   set-function-length@1.2.2:
     dependencies:

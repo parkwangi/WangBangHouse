@@ -1,0 +1,42 @@
+{
+  "name": "@repo/repositories",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./wedding/budget": "./src/wedding/budget/index.ts",
+    "./wedding/budget/contracts": "./src/wedding/budget/contracts.ts",
+    "./wedding/dashboard": "./src/wedding/dashboard/index.ts",
+    "./wedding/documents": "./src/wedding/documents/index.ts",
+    "./wedding/plan": "./src/wedding/plan/index.ts",
+    "./wedding/vendors": "./src/wedding/vendors/index.ts"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "lint": "CI=true eslint --flag unstable_native_nodejs_ts_config",
+    "lint:fix": "CI=true eslint --fix --flag unstable_native_nodejs_ts_config",
+    "lint:ox": "oxlint --deny-warnings",
+    "lint:ox:fix": "oxlint --fix",
+    "test": "vitest --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@repo/api": "workspace:*",
+    "@repo/constants": "workspace:*",
+    "@repo/env": "workspace:*",
+    "pg": "^8.22.0",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@repo/oxlint-config": "workspace:*",
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "latest",
+    "@types/pg": "^8.20.0",
+    "eslint": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "^4.1.9"
+  }
+}

@@ -26,8 +26,12 @@ WangBangHouse is a wedding planning MVP. It tracks wedding preparation through:
 
 ## Repository Shape
 
-- `apps/web`: Next.js app, App Router, route handlers, server data access, page UI.
-- `packages/api`: shared domain schemas, types, and contracts.
+- `apps/web`: Next.js app, App Router, page UI, route handlers, application use cases, and server-only external adapters.
+- `packages/api`: domain response models and transport-facing interfaces.
+- `packages/validator`: shared Zod request, form, and boundary contracts.
+- `packages/repositories`: PostgreSQL-backed domain persistence modules.
+- `packages/env`: validated environment access.
+- `packages/constants`: constants shared across package seams.
 - `packages/query-kit`: shared query key and query option helpers.
 - `packages/ui`: shared shadcn/ui-style components and utilities.
 - `packages/configs`: shared eslint, prettier, and tailwind config packages.
@@ -62,20 +66,26 @@ Use the same local PostgreSQL password in root `.env` and `apps/web/.env.local`.
 
 ## Hard Rules
 
-- Keep shared domain schemas and types in `packages/api`.
+- Keep request and form schemas in `packages/validator`.
+- Keep response models and transport-facing interfaces in `packages/api`.
+- Keep PostgreSQL queries and transaction-backed persistence in `packages/repositories`.
+- Keep environment parsing and access in `packages/env`.
+- Keep server-rendered reads behind `apps/web/src/application`; do not call the app's own Route Handlers over HTTP.
+- Keep external services that require secrets behind `apps/web/src/adapters` server-only modules.
+- Add values to `packages/constants` only when more than one runtime package consumes them.
 - Keep query helpers in `packages/query-kit`.
 - Keep reusable UI primitives in `packages/ui`.
-- Keep app-specific pages, route handlers, server DB access, and feature components in `apps/web`.
+- Keep app-specific pages, route handlers, API client wiring, and feature components in `apps/web`.
 - Prefer existing package exports over deep relative imports across package boundaries.
-- For DB-backed mutations or reads, check the matching migration, server module, API route, client API wrapper, and query helper together.
+- For DB-backed mutations or reads, check the matching migration, application query, repository, Route Handler, client API wrapper, and query helper together.
 - Keep migrations append-only. Do not edit applied migration files unless explicitly requested.
 - User-facing wording must follow [CONTEXT.md](CONTEXT.md).
 
 ## Change Workflow
 
 1. Identify the feature area: dashboard, plan, budget, vendors, documents, shared API, query kit, or UI.
-2. Read the nearest page/component/server module before editing.
-3. Update shared schemas/types first when the contract changes.
+2. Read the nearest page/component, application query, repository, and Route Handler before editing.
+3. Update validator contracts first, then API response models, when a contract changes.
 4. Keep migrations append-only. Do not edit applied migration files unless explicitly requested.
 5. Add or update focused tests when logic is non-trivial or shared.
 6. Run relevant verification commands and report anything that could not be run.

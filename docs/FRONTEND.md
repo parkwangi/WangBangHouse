@@ -20,7 +20,7 @@
 
 ## Page Structure
 
-Wedding feature pages live under `apps/web/src/app/wedding`.
+Wedding feature pages live under `apps/web/src/app/(main)/wedding`.
 
 - `dashboard`: summary and D-day information.
 - `plan`: dated wedding preparation schedule items.

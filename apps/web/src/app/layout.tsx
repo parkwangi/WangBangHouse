@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 
-import { AppShell } from '@/components/app-shell';
-
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -28,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className="bg-background text-foreground min-h-screen font-sans antialiased">
-        <AppShell>{children}</AppShell>
+        {children}
       </body>
     </html>
   );

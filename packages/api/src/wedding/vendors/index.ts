@@ -2,12 +2,11 @@ import type { KyInstance } from 'ky';
 import ky from 'ky';
 import { z } from 'zod';
 
-import type { ApiActionResult } from '@repo/api/common/action-result';
-import type { CreateVendorInput } from '@repo/api/wedding/vendors/schema';
-import {
-  createVendorSchema,
-  vendorSchema,
-} from '@repo/api/wedding/vendors/schema';
+import type { CreateVendorInput } from '@repo/validator/wedding/vendors';
+import { createVendorSchema } from '@repo/validator/wedding/vendors';
+
+import type { ApiActionResult } from '../../common/action-result';
+import { vendorSchema } from './schema';
 
 const vendorsResponseSchema = z.object({
   vendors: z.array(vendorSchema),

@@ -1,7 +1,14 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@repo/api', '@repo/ui'],
+  transpilePackages: [
+    '@repo/api',
+    '@repo/constants',
+    '@repo/env',
+    '@repo/repositories',
+    '@repo/ui',
+    '@repo/validator',
+  ],
   async headers() {
     return [
       {

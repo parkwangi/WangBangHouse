@@ -8,13 +8,26 @@ WangBangHouse is a pnpm monorepo centered on one Next.js application and a small
 apps/web
   UI pages and feature components
   API route handlers
-  server-side data access
+  application use cases
+  server-only external adapters
 
 packages/query-kit
   query keys and query option helpers
 
 packages/api
-  domain schemas, types, and shared API contracts
+  domain response models and transport-facing interfaces
+
+packages/validator
+  Zod request, form, and boundary contracts
+
+packages/repositories
+  PostgreSQL-backed wedding persistence
+
+packages/env
+  validated environment access
+
+packages/constants
+  values shared across runtime package seams
 
 packages/ui
   reusable UI primitives
@@ -25,33 +38,51 @@ database/migrations
 
 ## Dependency Direction
 
-- `apps/web` may depend on `@repo/api`, `@repo/query-kit`, and `@repo/ui`.
+- `apps/web` may depend on all runtime packages.
 - `packages/query-kit` may depend on `@repo/api`.
-- `packages/api` must not depend on `apps/web`, `packages/query-kit`, or `packages/ui`.
+- `packages/api` may depend on `@repo/validator`.
+- `packages/repositories` may depend on `@repo/api`, `@repo/constants`, and `@repo/env`.
+- `packages/validator`, `packages/env`, and `packages/constants` are leaf modules and must not depend on app or domain implementation packages.
+- Runtime packages must not depend on `apps/web`.
 - `packages/ui` must not depend on `apps/web` or wedding domain packages.
 - Config packages in `packages/configs` should remain infrastructure-only.
 
 ## Request Flow
 
-For DB-backed wedding features, the usual flow is:
+Server-rendered reads use:
 
-1. Page or client component in `apps/web/src/app/wedding/*`.
-2. Client or server API wrapper in `apps/web/src/api`.
-3. Route handler in `apps/web/src/app/api/wedding/*/route.ts`.
-4. Server data module in `apps/web/src/server/wedding/*`.
-5. Schema and type contract in `packages/api/src/wedding/*`.
-6. Query helper in `packages/query-kit/src/queries/*` when cached client/server queries are involved.
+1. Server page in `apps/web/src/app/(main)/wedding/*`.
+2. Application query in `apps/web/src/application/wedding/*`.
+3. Persistence module in `packages/repositories/src/wedding/*` or a
+   server-only external adapter in `apps/web/src/adapters/*`.
+
+Browser-originated reads and mutations use:
+
+1. Client component in `apps/web/src/app/(main)/wedding/*`.
+2. Client API wrapper in `apps/web/src/api/client`.
+3. Route handler in `apps/web/src/app/(server)/api/wedding/*/route.ts`.
+4. Feature application module in `apps/web/src/application/wedding/*`.
+5. Persistence module or server-only external adapter.
+
+Server pages must not call Route Handlers through HTTP. Route Handlers remain
+the transport seam for browser calls and file downloads. Both server pages and
+Route Handlers call the same application interface; Route Handlers must not
+orchestrate persistence workflows directly.
 
 ## Data Rules
 
 - Parse data at process and network boundaries.
-- Use Zod schemas from `packages/api` for request and response contracts.
+- Parse request and form inputs with Zod contracts from `packages/validator`.
+- Parse transport responses with schemas owned by `packages/api`.
+- Keep secrets and external-service credentials inside server-only adapters.
 - Keep database migrations append-only.
 - Update seed data when a schema change would otherwise make local development misleading.
 
 ## UI Rules
 
 - Reusable primitives live in `packages/ui`.
+- User-facing routes and the application shell live under `apps/web/src/app/(main)`.
+- HTTP-only Route Handlers live under `apps/web/src/app/(server)`.
 - Feature-specific components stay near their route in `apps/web/src/app`.
 - Components that use React hooks, browser APIs, or event handlers need `"use client"`.
 - Prefer existing `@repo/ui/components/*` components before adding new primitives.

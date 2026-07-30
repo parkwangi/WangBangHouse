@@ -22,7 +22,7 @@ export default defineConfig({
     {
       // Replace this native confirmation with AlertDialog when destructive
       // schedule actions receive their dedicated interaction pass.
-      files: ['src/app/wedding/plan/_components/task-dialog.tsx'],
+      files: ['src/app/(main)/wedding/plan/_components/task-dialog.tsx'],
       rules: {
         'no-alert': 'off',
       },

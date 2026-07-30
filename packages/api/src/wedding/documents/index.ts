@@ -2,13 +2,12 @@ import type { KyInstance } from 'ky';
 import ky from 'ky';
 import { z } from 'zod';
 
-import type { ApiActionResult } from '@repo/api/common/action-result';
-import type { CreateDocumentInput } from '@repo/api/wedding/documents/schema';
-import {
-  createDocumentSchema,
-  documentMetadataSchema,
-} from '@repo/api/wedding/documents/schema';
-import { vendorSchema } from '@repo/api/wedding/vendors/schema';
+import type { CreateDocumentInput } from '@repo/validator/wedding/documents';
+import { createDocumentSchema } from '@repo/validator/wedding/documents';
+
+import type { ApiActionResult } from '../../common/action-result';
+import { vendorSchema } from '../vendors/schema';
+import { documentMetadataSchema } from './schema';
 
 const documentsPageResponseSchema = z.object({
   documents: z.array(documentMetadataSchema),

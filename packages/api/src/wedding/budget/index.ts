@@ -1,13 +1,12 @@
 import type { KyInstance } from 'ky';
 import ky from 'ky';
 
-import type { ApiActionResult } from '@repo/api/common/action-result';
-import type { CreateBudgetItemInput } from '@repo/api/wedding/budget/schema';
-import type { BudgetItem } from '@repo/api/wedding/budget/types';
-import {
-  createBudgetItemSchema,
-  weddingBudgetResponseSchema,
-} from '@repo/api/wedding/budget/schema';
+import type { CreateBudgetItemInput } from '@repo/validator/wedding/budget';
+import { createBudgetItemSchema } from '@repo/validator/wedding/budget';
+
+import type { ApiActionResult } from '../../common/action-result';
+import type { BudgetItem } from './types';
+import { weddingBudgetResponseSchema } from './schema';
 
 export class WeddingBudgetApi {
   private client: KyInstance;

@@ -2,18 +2,18 @@ import type { KyInstance } from 'ky';
 import ky from 'ky';
 import { z } from 'zod';
 
-import type { ApiActionResult } from '@repo/api/common/action-result';
 import type {
   CreateWeddingScheduleItemInput,
   UpdateWeddingScheduleItemInput,
-} from '@repo/api/wedding/plan/schema';
-import type { WeddingScheduleItem } from '@repo/api/wedding/plan/types';
+} from '@repo/validator/wedding/plan';
 import {
   createWeddingScheduleItemSchema,
-  getKoreanHolidayResponse,
   updateWeddingScheduleItemSchema,
-  weddingScheduleItemSchema,
-} from '@repo/api/wedding/plan/schema';
+} from '@repo/validator/wedding/plan';
+
+import type { ApiActionResult } from '../../common/action-result';
+import type { WeddingScheduleItem } from './types';
+import { weddingScheduleItemSchema } from './schema';
 
 const weddingPlanResponseSchema = z.object({
   tasks: z.array(weddingScheduleItemSchema),
@@ -56,22 +56,5 @@ export class WeddingPlanApi {
         },
       })
       .json<ApiActionResult>();
-  }
-
-  async getKoreanHolidays(year: number) {
-    const result = await this.client
-      .get(
-        'http://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo',
-        {
-          searchParams: {
-            solYear: String(year),
-            numOfRows: '100',
-            ServiceKey: process.env.KASI_SPECIAL_DAY_SERVICE_KEY,
-          },
-        },
-      )
-      .json();
-
-    return getKoreanHolidayResponse.parse(result);
   }
 }

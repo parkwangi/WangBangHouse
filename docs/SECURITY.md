@@ -8,15 +8,16 @@
 
 ## Data Boundaries
 
-- Validate incoming route handler payloads with schemas from `packages/api`.
+- Validate incoming route handler payloads with schemas from `packages/validator`.
 - Avoid trusting browser-provided values for server-side decisions.
-- Keep database access in `apps/web/src/server`.
+- Keep database access in `packages/repositories`.
 
 ## External APIs
 
 The wedding plan feature can call the Korean public holiday API with `KASI_SPECIAL_DAY_SERVICE_KEY`.
 
 - Read the key from environment variables.
+- Access it only from the server-only KASI adapter in `apps/web/src/adapters`.
 - Treat upstream failures as recoverable route/page states.
 - Do not expose the raw key to client components.
 

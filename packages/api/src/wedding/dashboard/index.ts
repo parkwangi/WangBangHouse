@@ -1,7 +1,7 @@
 import type { KyInstance } from 'ky';
 import ky from 'ky';
 
-import { weddingDashboardDataSchema } from '@repo/api/wedding/dashboard/schema';
+import { weddingDashboardDataSchema } from './schema';
 
 export class WeddingDashboardApi {
   private client: KyInstance;

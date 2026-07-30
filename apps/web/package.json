@@ -13,21 +13,25 @@
     "lint:ox:fix": "oxlint --fix",
     "start": "next start",
     "test": "vitest --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "@repo/api": "workspace:*",
+    "@repo/constants": "workspace:*",
+    "@repo/env": "workspace:*",
     "@repo/query-kit": "workspace:*",
+    "@repo/repositories": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@repo/validator": "workspace:*",
     "dayjs": "^1.11.21",
     "ky": "^2.0.2",
     "lucide-react": "latest",
     "next": "latest",
-    "pg": "^8.22.0",
     "react": "latest",
     "react-dom": "latest",
     "react-hook-form": "^7.80.0",
+    "server-only": "^0.0.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -38,7 +42,6 @@
     "@repo/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "latest",
-    "@types/pg": "^8.20.0",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "eslint": "catalog:",
@@ -46,6 +49,7 @@
     "oxlint-tsgolint": "catalog:",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "^4.1.9"
   }
 }
