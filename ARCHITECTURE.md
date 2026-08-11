@@ -1,6 +1,8 @@
 # Architecture
 
-WangBangHouse is a pnpm monorepo centered on one Next.js application and a small set of shared packages.
+WangBangHouse is a private single-household web platform implemented as a pnpm
+monorepo. The current product surface is its Wedding module, centered on one
+Next.js application and a small set of shared packages.
 
 ## System Layers
 

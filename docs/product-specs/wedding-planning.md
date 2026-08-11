@@ -2,7 +2,15 @@
 
 ## Purpose
 
-WangBangHouse helps track wedding preparation information in one place.
+WangBangHouse is a private platform for one household. The Wedding area helps
+that household track its one wedding's preparation information in one place.
+
+## Product Scope
+
+- The application serves one household and one wedding.
+- Accounts, authentication, authorization, and multi-household support are out
+  of scope.
+- Wedding-wide settings store the wedding date, venue, and target budget.
 
 ## Product Areas
 
@@ -18,7 +26,8 @@ Use "wedding schedule item" for a dated entry. Avoid describing this area as a t
 
 ### Budget Ledger
 
-The budget ledger tracks money spent, contracted, paid, and remaining during wedding preparation.
+The budget ledger tracks estimated and contracted purchases, their expected
+payment installments, actual payments, and remaining amounts.
 
 ### Vendors
 
@@ -26,7 +35,9 @@ Vendors stores wedding vendor records used during preparation.
 
 ### Documents
 
-Documents stores wedding-related document records and supporting metadata.
+Documents stores wedding-related document records and supporting metadata. A
+document may be general or linked to one schedule item, vendor, budget item, or
+payment.
 
 ## Acceptance Pattern
 
