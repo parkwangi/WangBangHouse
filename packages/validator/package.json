@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./household/calendar": "./src/household/calendar/index.ts",
+    "./household/ledger": "./src/household/ledger/index.ts",
     "./wedding/budget": "./src/wedding/budget/index.ts",
     "./wedding/documents": "./src/wedding/documents/index.ts",
     "./wedding/plan": "./src/wedding/plan/index.ts",

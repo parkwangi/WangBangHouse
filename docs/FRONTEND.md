@@ -20,6 +20,9 @@
 
 ## Page Structure
 
+The general Household Ledger and Household Calendar live under
+`apps/web/src/app/(main)/ledger` and `apps/web/src/app/(main)/calendar`.
+
 Wedding feature pages live under `apps/web/src/app/(main)/wedding`.
 
 - `dashboard`: summary and D-day information.

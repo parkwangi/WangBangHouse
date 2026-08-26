@@ -6,6 +6,8 @@ import { Heart } from 'lucide-react';
 
 const routeLabels: Record<string, { section?: string; title: string }> = {
   '/': { title: 'Home' },
+  '/ledger': { section: 'Household', title: '가계부' },
+  '/calendar': { section: 'Household', title: '일정' },
   '/wedding': { title: 'Wedding' },
   '/wedding/dashboard': { section: 'Wedding', title: 'Dashboard' },
   '/wedding/plan': { section: 'Wedding', title: 'Plan' },
@@ -24,9 +26,9 @@ export function AppHeader() {
     <header className="border-border bg-background flex h-16 shrink-0 items-center justify-between border-b px-4 md:px-6">
       <div className="flex min-w-0 items-center gap-3">
         <Link
-          href="/wedding/dashboard"
+          href="/ledger"
           className="bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-md md:hidden"
-          aria-label="Wedding Dashboard"
+          aria-label="가계부"
         >
           <Heart className="size-4" aria-hidden="true" />
         </Link>

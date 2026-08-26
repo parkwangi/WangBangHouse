@@ -4,13 +4,15 @@ This map is for AI agents and contributors who need to find the right place to m
 
 ## Feature Areas
 
-| Area          | UI                                          | Route handlers                                    | Application module                              | Persistence                                   | Shared contract                      |
-| ------------- | ------------------------------------------- | ------------------------------------------------- | ----------------------------------------------- | --------------------------------------------- | ------------------------------------ |
-| Dashboard     | `apps/web/src/app/(main)/wedding/dashboard` | `apps/web/src/app/(server)/api/wedding/dashboard` | `apps/web/src/application/wedding/dashboard.ts` | `packages/repositories/src/wedding/dashboard` | `packages/api/src/wedding/dashboard` |
-| Plan          | `apps/web/src/app/(main)/wedding/plan`      | `apps/web/src/app/(server)/api/wedding/plan`      | `apps/web/src/application/wedding/plan.ts`      | `packages/repositories/src/wedding/plan`      | `packages/api/src/wedding/plan`      |
-| Budget Ledger | `apps/web/src/app/(main)/wedding/budget`    | `apps/web/src/app/(server)/api/wedding/budget`    | `apps/web/src/application/wedding/budget.ts`    | `packages/repositories/src/wedding/budget`    | `packages/api/src/wedding/budget`    |
-| Vendors       | `apps/web/src/app/(main)/wedding/vendors`   | `apps/web/src/app/(server)/api/wedding/vendors`   | `apps/web/src/application/wedding/vendors.ts`   | `packages/repositories/src/wedding/vendors`   | `packages/api/src/wedding/vendors`   |
-| Documents     | `apps/web/src/app/(main)/wedding/documents` | `apps/web/src/app/(server)/api/wedding/documents` | `apps/web/src/application/wedding/documents.ts` | `packages/repositories/src/wedding/documents` | `packages/api/src/wedding/documents` |
+| Area               | UI                                          | Route handlers                                    | Application module                               | Persistence                                    | Shared contract                       |
+| ------------------ | ------------------------------------------- | ------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------- |
+| Household Ledger   | `apps/web/src/app/(main)/ledger`            | `apps/web/src/app/(server)/api/ledger`            | `apps/web/src/application/household/ledger.ts`   | `packages/repositories/src/household/ledger`   | `packages/api/src/household/ledger`   |
+| Household Calendar | `apps/web/src/app/(main)/calendar`          | `apps/web/src/app/(server)/api/calendar`          | `apps/web/src/application/household/calendar.ts` | `packages/repositories/src/household/calendar` | `packages/api/src/household/calendar` |
+| Dashboard          | `apps/web/src/app/(main)/wedding/dashboard` | `apps/web/src/app/(server)/api/wedding/dashboard` | `apps/web/src/application/wedding/dashboard.ts`  | `packages/repositories/src/wedding/dashboard`  | `packages/api/src/wedding/dashboard`  |
+| Plan               | `apps/web/src/app/(main)/wedding/plan`      | `apps/web/src/app/(server)/api/wedding/plan`      | `apps/web/src/application/wedding/plan.ts`       | `packages/repositories/src/wedding/plan`       | `packages/api/src/wedding/plan`       |
+| Budget Ledger      | `apps/web/src/app/(main)/wedding/budget`    | `apps/web/src/app/(server)/api/wedding/budget`    | `apps/web/src/application/wedding/budget.ts`     | `packages/repositories/src/wedding/budget`     | `packages/api/src/wedding/budget`     |
+| Vendors            | `apps/web/src/app/(main)/wedding/vendors`   | `apps/web/src/app/(server)/api/wedding/vendors`   | `apps/web/src/application/wedding/vendors.ts`    | `packages/repositories/src/wedding/vendors`    | `packages/api/src/wedding/vendors`    |
+| Documents          | `apps/web/src/app/(main)/wedding/documents` | `apps/web/src/app/(server)/api/wedding/documents` | `apps/web/src/application/wedding/documents.ts`  | `packages/repositories/src/wedding/documents`  | `packages/api/src/wedding/documents`  |
 
 The Korean public-holiday integration is isolated in
 `apps/web/src/adapters/kasi/get-korean-holidays.ts`.
@@ -31,6 +33,14 @@ The Korean public-holiday integration is isolated in
 When a database column or table changes, update the related domain schema/type,
 application query, repository SQL, Route Handler behavior, and UI assumptions
 together.
+
+## Local Storage
+
+The Household Ledger and Household Calendar store ignored development data at
+`apps/web/storage/local/household-ledger.json` and
+`apps/web/storage/local/household-calendar.json`. Their repository modules
+validate the complete file on read, serialize writes within the process, and
+replace files atomically.
 
 ## Common Change Paths
 

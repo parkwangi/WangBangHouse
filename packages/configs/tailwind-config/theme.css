@@ -18,6 +18,10 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-calendar-holiday: var(--calendar-holiday);
+  --color-calendar-saturday: var(--calendar-saturday);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -46,6 +50,10 @@
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
+  --positive: oklch(0.45 0.14 150);
+  --negative: oklch(0.55 0.2 25);
+  --calendar-holiday: oklch(0.55 0.2 25);
+  --calendar-saturday: oklch(0.48 0.16 250);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
@@ -67,6 +75,10 @@
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
+  --positive: oklch(0.75 0.15 150);
+  --negative: oklch(0.72 0.17 25);
+  --calendar-holiday: oklch(0.72 0.17 25);
+  --calendar-saturday: oklch(0.72 0.14 250);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.556 0 0);

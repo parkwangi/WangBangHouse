@@ -1,66 +1,20 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { getKoreanHolidays } from './get-korean-holidays';
-
-const { get, json } = vi.hoisted(() => ({
-  get: vi.fn(),
-  json: vi.fn(),
-}));
+import { getBuiltInKoreanHolidays } from './get-korean-holidays';
 
 vi.mock('server-only', () => ({}));
-vi.mock('@repo/env', () => ({
-  env: {
-    kasiSpecialDayServiceKey: 'test-service-key',
-  },
-}));
-vi.mock('ky', () => ({
-  default: {
-    get,
-  },
-}));
 
-describe('getKoreanHolidays', () => {
-  beforeEach(() => {
-    get.mockReturnValue({ json });
-    json.mockResolvedValue({
-      response: {
-        body: {
-          items: {
-            item: [
-              {
-                dateName: '설날',
-                isHoliday: 'Y',
-                locdate: 20270207,
-              },
-              {
-                dateName: '기념일',
-                isHoliday: 'N',
-                locdate: 20270208,
-              },
-            ],
-          },
-        },
-      },
-    });
-  });
-
-  it('returns only public holidays in the calendar shape', async () => {
-    await expect(getKoreanHolidays(2027)).resolves.toEqual([
-      {
-        date: '2027-02-07',
-        name: '설날',
-      },
-    ]);
-
-    expect(get).toHaveBeenCalledWith(
-      expect.stringContaining('SpcdeInfoService/getRestDeInfo'),
-      {
-        searchParams: {
-          solYear: '2027',
-          numOfRows: '100',
-          ServiceKey: 'test-service-key',
-        },
-      },
+describe('built-in Korean holidays', () => {
+  it('includes multi-day lunar holidays and substitute holidays', () => {
+    const holidays = getBuiltInKoreanHolidays(2026);
+    const byDate = new Map(
+      holidays.map((holiday) => [holiday.date, holiday.name]),
     );
+
+    expect(byDate.get('2026-02-16')).toBe('설날');
+    expect(byDate.get('2026-02-17')).toBe('설날');
+    expect(byDate.get('2026-02-18')).toBe('설날');
+    expect(byDate.get('2026-08-15')).toBe('광복절');
+    expect(byDate.get('2026-08-17')).toContain('대체공휴일');
   });
 });

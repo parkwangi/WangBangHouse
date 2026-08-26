@@ -1,8 +1,9 @@
 # Architecture
 
 WangBangHouse is a private single-household web platform implemented as a pnpm
-monorepo. The current product surface is its Wedding module, centered on one
-Next.js application and a small set of shared packages.
+monorepo. Its product surfaces are a general Household Ledger, Household
+Calendar, and a Wedding module, centered on one Next.js application and a small
+set of shared packages.
 
 ## System Layers
 
@@ -23,7 +24,8 @@ packages/validator
   Zod request, form, and boundary contracts
 
 packages/repositories
-  PostgreSQL-backed wedding persistence
+  file-backed Household Ledger and Household Calendar persistence
+  PostgreSQL-backed Wedding persistence
 
 packages/env
   validated environment access
@@ -53,17 +55,17 @@ database/migrations
 
 Server-rendered reads use:
 
-1. Server page in `apps/web/src/app/(main)/wedding/*`.
-2. Application query in `apps/web/src/application/wedding/*`.
-3. Persistence module in `packages/repositories/src/wedding/*` or a
+1. Server page in `apps/web/src/app/(main)/*`.
+2. Application query in `apps/web/src/application/*`.
+3. Persistence module in `packages/repositories/src/*` or a
    server-only external adapter in `apps/web/src/adapters/*`.
 
 Browser-originated reads and mutations use:
 
-1. Client component in `apps/web/src/app/(main)/wedding/*`.
+1. Client component in `apps/web/src/app/(main)/*`.
 2. Client API wrapper in `apps/web/src/api/client`.
-3. Route handler in `apps/web/src/app/(server)/api/wedding/*/route.ts`.
-4. Feature application module in `apps/web/src/application/wedding/*`.
+3. Route handler in `apps/web/src/app/(server)/api/*/route.ts`.
+4. Feature application module in `apps/web/src/application/*`.
 5. Persistence module or server-only external adapter.
 
 Server pages must not call Route Handlers through HTTP. Route Handlers remain
@@ -79,6 +81,9 @@ orchestrate persistence workflows directly.
 - Keep secrets and external-service credentials inside server-only adapters.
 - Keep database migrations append-only.
 - Update seed data when a schema change would otherwise make local development misleading.
+- Keep ignored local data under `apps/web/storage/local`. File-backed writes
+  must use a temporary file and atomic replacement so an interrupted write does
+  not destroy the last complete local data file.
 
 ## UI Rules
 

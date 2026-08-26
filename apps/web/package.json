@@ -24,6 +24,8 @@
     "@repo/repositories": "workspace:*",
     "@repo/ui": "workspace:*",
     "@repo/validator": "workspace:*",
+    "@tanstack/react-table": "^9.1.2",
+    "date-holidays": "^3.36.0",
     "dayjs": "^1.11.21",
     "ky": "^2.0.2",
     "lucide-react": "latest",

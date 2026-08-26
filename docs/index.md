@@ -15,6 +15,8 @@ This directory is the durable knowledge base for agents and contributors.
 ## Product
 
 - [Product specs](product-specs/index.md)
+- [Household Ledger MVP](product-specs/household-ledger.md)
+- [Household Calendar MVP](product-specs/household-calendar.md)
 - [Wedding planning MVP](product-specs/wedding-planning.md)
 
 ## Planning

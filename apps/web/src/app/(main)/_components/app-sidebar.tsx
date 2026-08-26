@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Archive,
+  CalendarDays,
   ClipboardList,
   Files,
   Heart,
-  Home,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
+  ReceiptText,
   Settings,
   Store,
   WalletCards,
@@ -25,7 +26,8 @@ const weddingMenuItems = [
 ];
 
 const menuItems = [
-  { title: 'Home', href: '/', icon: Home },
+  { title: '가계부', href: '/ledger', icon: ReceiptText },
+  { title: '일정', href: '/calendar', icon: CalendarDays },
   { title: 'Wedding', href: '/wedding', icon: Heart },
   { title: 'Archive', href: '/archive', icon: Archive },
   { title: 'Settings', href: '/settings', icon: Settings },

@@ -1,14 +1,32 @@
 # Wang Bang
 
 Wang Bang is a private web platform for one household. Wedding preparation is
-its first feature area; the product does not model multiple households or
-multiple weddings.
+one feature area; the product does not model multiple households or multiple
+weddings.
 
 ## Language
 
 **Household Platform**:
 The single private space used by one family to manage shared information.
 _Avoid_: Tenant, organization, workspace
+
+**Household Ledger**:
+The household's chronological record of income and expenses.
+_Avoid_: Wedding Budget, Budget Ledger
+
+**Ledger Entry**:
+One dated income or expense recorded in the Household Ledger. Its amount is
+always positive; its type determines whether it adds to or subtracts from the
+balance.
+_Avoid_: Payment, Budget Item, transaction
+
+**Household Calendar**:
+The household's general calendar for family appointments and everyday plans.
+_Avoid_: Wedding Plan, project calendar
+
+**Schedule Item**:
+One single-day item in the Household Calendar, with an optional time range.
+_Avoid_: Wedding Schedule Item, task
 
 **Wedding Settings**:
 The one wedding's shared details, such as its date, venue, and target budget.

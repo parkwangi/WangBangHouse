@@ -1,5 +1,6 @@
 import 'server-only';
 
+import Holidays from 'date-holidays';
 import ky from 'ky';
 import { z } from 'zod';
 
@@ -49,6 +50,43 @@ export async function getKoreanHolidays(
       date: formatLocdate(holiday.locdate),
       name: holiday.dateName,
     }));
+}
+
+export function getBuiltInKoreanHolidays(year: number): KoreanHoliday[] {
+  const calendar = new Holidays('KR');
+
+  return calendar
+    .getHolidays(year, 'ko')
+    .filter((holiday) => holiday.type === 'public')
+    .flatMap((holiday) => expandHolidayDates(holiday));
+}
+
+function expandHolidayDates(holiday: {
+  start: Date;
+  end: Date;
+  name: string;
+}): KoreanHoliday[] {
+  const dates: KoreanHoliday[] = [];
+  const dayMilliseconds = 24 * 60 * 60 * 1000;
+  const startTimestamp =
+    holiday.start.getTime() - (holiday.name === '설날' ? dayMilliseconds : 0);
+  const endTimestamp =
+    holiday.end.getTime() - (holiday.name === '설날' ? dayMilliseconds : 0);
+
+  for (
+    let timestamp = startTimestamp;
+    timestamp < endTimestamp;
+    timestamp += dayMilliseconds
+  ) {
+    dates.push({
+      date: new Date(timestamp).toLocaleDateString('sv-SE', {
+        timeZone: 'Asia/Seoul',
+      }),
+      name: holiday.name,
+    });
+  }
+
+  return dates;
 }
 
 function formatLocdate(locdate: number) {

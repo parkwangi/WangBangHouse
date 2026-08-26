@@ -5,6 +5,12 @@
   "type": "module",
   "exports": {
     "./common/action-result": "./src/common/action-result.ts",
+    "./household/calendar": "./src/household/calendar/index.ts",
+    "./household/calendar/schema": "./src/household/calendar/schema.ts",
+    "./household/calendar/types": "./src/household/calendar/types.ts",
+    "./household/ledger": "./src/household/ledger/index.ts",
+    "./household/ledger/schema": "./src/household/ledger/schema.ts",
+    "./household/ledger/types": "./src/household/ledger/types.ts",
     "./wedding/shared/date": "./src/wedding/shared/date/index.ts",
     "./wedding/budget": "./src/wedding/budget/index.ts",
     "./wedding/budget/schema": "./src/wedding/budget/schema.ts",

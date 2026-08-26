@@ -12,7 +12,11 @@
 
 ## Runtime Dependencies
 
-Local DB-backed flows require PostgreSQL from `docker-compose.yml`.
+The Household Ledger and Household Calendar require only a writable
+`apps/web/storage/local` directory. Their initial JSON files are created on the
+first write.
+
+Local DB-backed Wedding flows require PostgreSQL from `docker-compose.yml`.
 
 Setup:
 
@@ -36,3 +40,5 @@ Agents should report:
 - No checked-in browser automation for route smoke tests.
 - No local observability stack for agent-readable logs, metrics, or traces.
 - No structure test yet for package dependency direction.
+- File-backed data has no built-in backup, cross-device synchronization, or
+  coordination across multiple server processes.

@@ -6,7 +6,11 @@ Keep this file short. It is a map to the repository's durable knowledge base, no
 
 ## Read First
 
-WangBangHouse is a wedding planning MVP. It tracks wedding preparation through:
+WangBangHouse is a private household platform. Its first local-only feature is:
+
+- Household Ledger: general household income and expense records.
+
+Its Wedding area tracks preparation through:
 
 - Dashboard: summary view with D-day and budget progress.
 - Plan: calendar for dated wedding preparation schedule items.
@@ -29,7 +33,7 @@ WangBangHouse is a wedding planning MVP. It tracks wedding preparation through:
 - `apps/web`: Next.js app, App Router, page UI, route handlers, application use cases, and server-only external adapters.
 - `packages/api`: domain response models and transport-facing interfaces.
 - `packages/validator`: shared Zod request, form, and boundary contracts.
-- `packages/repositories`: PostgreSQL-backed domain persistence modules.
+- `packages/repositories`: file-backed Household Ledger persistence and PostgreSQL-backed Wedding persistence modules.
 - `packages/env`: validated environment access.
 - `packages/constants`: constants shared across package seams.
 - `packages/query-kit`: shared query key and query option helpers.
@@ -55,7 +59,10 @@ When a change touches behavior, run at least `pnpm typecheck` and the narrowest 
 
 ## Environment
 
-Local PostgreSQL is expected for DB-backed flows.
+The Household Ledger runs without environment setup and stores ignored local
+data under `apps/web/storage/local`.
+
+Local PostgreSQL is expected only for DB-backed Wedding flows.
 
 1. Copy `.env.example` to `.env`.
 2. Run `docker compose up -d`.
@@ -69,6 +76,7 @@ Use the same local PostgreSQL password in root `.env` and `apps/web/.env.local`.
 - Keep request and form schemas in `packages/validator`.
 - Keep response models and transport-facing interfaces in `packages/api`.
 - Keep PostgreSQL queries and transaction-backed persistence in `packages/repositories`.
+- Keep local file persistence in `packages/repositories`; write through a temporary file and atomic replacement.
 - Keep environment parsing and access in `packages/env`.
 - Keep server-rendered reads behind `apps/web/src/application`; do not call the app's own Route Handlers over HTTP.
 - Keep external services that require secrets behind `apps/web/src/adapters` server-only modules.
@@ -83,7 +91,7 @@ Use the same local PostgreSQL password in root `.env` and `apps/web/.env.local`.
 
 ## Change Workflow
 
-1. Identify the feature area: dashboard, plan, budget, vendors, documents, shared API, query kit, or UI.
+1. Identify the feature area: household ledger, dashboard, plan, budget, vendors, documents, shared API, query kit, or UI.
 2. Read the nearest page/component, application query, repository, and Route Handler before editing.
 3. Update validator contracts first, then API response models, when a contract changes.
 4. Keep migrations append-only. Do not edit applied migration files unless explicitly requested.

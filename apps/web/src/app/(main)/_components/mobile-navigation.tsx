@@ -3,19 +3,19 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ClipboardList,
-  Files,
+  CalendarDays,
   LayoutDashboard,
+  ReceiptText,
   Store,
   WalletCards,
 } from 'lucide-react';
 
 const items = [
+  { title: '가계부', href: '/ledger', icon: ReceiptText },
+  { title: '일정', href: '/calendar', icon: CalendarDays },
   { title: '홈', href: '/wedding/dashboard', icon: LayoutDashboard },
-  { title: '일정', href: '/wedding/plan', icon: ClipboardList },
   { title: '예산', href: '/wedding/budget', icon: WalletCards },
   { title: '업체', href: '/wedding/vendors', icon: Store },
-  { title: '문서', href: '/wedding/documents', icon: Files },
 ];
 
 export function MobileNavigation() {
