@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { weddingSettingsSchema } from '../settings/schema';
+
 export const dashboardScheduleItemSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -18,6 +20,10 @@ export const dashboardBalanceSchema = z.object({
 });
 
 export const weddingDashboardDataSchema = z.object({
+  settings: weddingSettingsSchema,
+  weddingDday: z.number().int().nullable(),
+  budgetProgressPercent: z.number().nullable(),
+  budgetAvailableAmount: z.number().nullable(),
   totalContractedAmount: z.number(),
   totalPaidAmount: z.number(),
   remainingAmount: z.number(),

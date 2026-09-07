@@ -18,6 +18,71 @@ afterEach(async () => {
 });
 
 describe('Wedding file repository', () => {
+  it('reads legacy files without creating settings or overwriting the original', async () => {
+    const filePath = await createTemporaryFilePath();
+    const content = JSON.stringify({
+      version: 1,
+      scheduleItems: [createScheduleItem('existing')],
+      budgetItems: [],
+      contracts: [],
+    });
+    await writeFile(filePath, content);
+    const repository = createWeddingFileRepository({ filePath });
+    await expect(repository.read()).resolves.toMatchObject({
+      settings: { weddingDate: null, venue: null, targetBudget: null },
+    });
+    expect(await readFile(filePath, 'utf8')).toBe(content);
+  });
+
+  it('persists settings across repository instances while preserving concurrent schedule writes', async () => {
+    const filePath = await createTemporaryFilePath();
+    const repository = createWeddingFileRepository({ filePath });
+    const settings = {
+      weddingDate: '2027-09-07',
+      venue: '예식장',
+      targetBudget: 30_000_000,
+    };
+    await Promise.all([
+      repository.mutate((file) => {
+        file.settings = settings;
+      }),
+      repository.mutate((file) => {
+        file.scheduleItems.push(createScheduleItem('existing'));
+      }),
+    ]);
+    const reopened = createWeddingFileRepository({ filePath });
+    await expect(reopened.read()).resolves.toMatchObject({
+      settings,
+      scheduleItems: [{ id: 'existing' }],
+    });
+    await reopened.mutate((file) => {
+      file.settings = { weddingDate: null, venue: null, targetBudget: null };
+    });
+    await expect(repository.read()).resolves.toMatchObject({
+      settings: { weddingDate: null, venue: null, targetBudget: null },
+      scheduleItems: [{ id: 'existing' }],
+    });
+  });
+
+  it('rejects corrupt settings and preserves the file on a failed mutation', async () => {
+    const filePath = await createTemporaryFilePath();
+    const content = JSON.stringify({
+      version: 1,
+      scheduleItems: [],
+      budgetItems: [],
+      contracts: [],
+      settings: { weddingDate: '2027-02-29', venue: null, targetBudget: -1 },
+    });
+    await writeFile(filePath, content);
+    const repository = createWeddingFileRepository({ filePath });
+    await expect(
+      repository.mutate((file) => {
+        file.budgetItems = [];
+      }),
+    ).rejects.toThrow('형식이 올바르지 않습니다');
+    expect(await readFile(filePath, 'utf8')).toBe(content);
+  });
+
   it('serializes concurrent writes and replaces the complete file', async () => {
     const filePath = await createTemporaryFilePath();
     const repository = createWeddingFileRepository({ filePath });

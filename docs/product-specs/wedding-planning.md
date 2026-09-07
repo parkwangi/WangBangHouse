@@ -12,6 +12,17 @@ that household track its one wedding's preparation information in one place.
   of scope.
 - Wedding-wide settings store the wedding date, venue, and target budget.
 
+### Wedding Settings
+
+`/settings` lets the household save its wedding date, venue, and target budget.
+Each value is optional and can be cleared by saving an empty field. A target
+budget, when set, is a positive whole-won amount. Settings share `wedding.json`
+with schedules and Budget Items; old files without settings remain readable.
+
+Save failures preserve the entered values and show a retryable message. If the
+stored file cannot be read, the page shows an error instead of an empty editable
+form that might overwrite existing data.
+
 The Wedding area's primary value is helping the household manage dated wedding
 preparation and financial obligations: what has already been paid, what remains
 due, and when the remaining balance is expected. Vendor and contract details
@@ -25,7 +36,17 @@ storage. No PostgreSQL setup is required.
 
 ### Dashboard
 
-The dashboard summarizes wedding preparation, including D-day information and budget progress derived from saved data.
+The dashboard summarizes wedding preparation, including the wedding date,
+venue, and D-day based on the current calendar date in Asia/Seoul. The wedding
+day shows D-Day; past dates show D+N. Missing dates show a link to Settings.
+
+Budget progress compares total contracted amount with the target budget, not
+with the amount paid. Percentages above 100% and the amount over budget remain
+visible, while the visual bar stops at 100%. Without a target budget, no ratio
+is calculated. Contracted, paid, and remaining amounts are shown separately.
+
+Wedding data pages render per request so local changes and D-day do not become
+stuck at build-time values.
 
 ### Plan
 

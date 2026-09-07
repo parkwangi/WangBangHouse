@@ -32,6 +32,11 @@ Agents should report:
 
 ## Known Gaps
 
+`scripts/smoke/wedding-dashboard.mjs` verifies that a newly saved schedule
+appears in both the API and Dashboard HTML. Run it only against an isolated
+production app with disposable local storage, passing the loopback URL as its
+first argument. It creates and deletes one test schedule.
+
 - No checked-in browser automation for route smoke tests.
 - No local observability stack for agent-readable logs, metrics, or traces.
 - No structure test yet for package dependency direction.

@@ -30,6 +30,9 @@ Wedding feature pages live under `apps/web/src/app/(main)/wedding`.
 - `budget`: Budget Ledger with inline vendor and contract details.
 - `vendors` and `documents`: legacy URLs that redirect to the Budget Ledger.
 
+`/settings` contains the Wedding Settings form. The Dashboard links to it on
+desktop and mobile. Wedding data pages and Settings render per request.
+
 ## Verification
 
 For UI changes, run:

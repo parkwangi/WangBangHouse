@@ -1,3 +1,5 @@
+import type { WeddingSettings } from '../settings/types';
+
 export interface DashboardScheduleItem {
   id: string;
   title: string;
@@ -16,6 +18,10 @@ export interface DashboardBalance {
 }
 
 export interface WeddingDashboardData {
+  settings: WeddingSettings;
+  weddingDday: number | null;
+  budgetProgressPercent: number | null;
+  budgetAvailableAmount: number | null;
   totalContractedAmount: number;
   totalPaidAmount: number;
   remainingAmount: number;

@@ -19,6 +19,8 @@ import {
   EmptyTitle,
 } from '@repo/ui/components/empty';
 
+import { WeddingOverview } from './wedding-overview';
+
 interface DashboardDesktopPageProps {
   data: WeddingDashboardData;
   setupError: string | null;
@@ -29,7 +31,7 @@ export function DashboardDesktopPage({
   setupError,
 }: DashboardDesktopPageProps) {
   return (
-    <main className="p-4 md:p-6">
+    <main data-slot="wedding-dashboard-page" className="p-4 md:p-6">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
         <div>
           <h1 className="font-semibold">결혼 준비 현황</h1>
@@ -40,7 +42,9 @@ export function DashboardDesktopPage({
 
         {setupError ? <SetupNotice message={setupError} /> : null}
 
-        <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {!setupError ? <WeddingOverview data={data} /> : null}
+
+        <section className="grid gap-3 sm:grid-cols-3">
           <Metric
             label="총 계약"
             value={`${formatCurrency(data.totalContractedAmount)}원`}

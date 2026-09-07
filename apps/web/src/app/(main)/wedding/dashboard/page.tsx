@@ -1,4 +1,5 @@
 import type { WeddingDashboardData } from '@repo/api/wedding/dashboard/types';
+import { emptyWeddingSettings } from '@repo/api/wedding/settings/schema';
 
 import { getApiErrorMessage } from '~/api/error';
 import { DashboardDesktopPage } from '~/app/(main)/wedding/dashboard/_components/desktop-page';
@@ -12,6 +13,10 @@ interface DashboardPageData {
 }
 
 const emptyDashboardData: WeddingDashboardData = {
+  settings: emptyWeddingSettings,
+  weddingDday: null,
+  budgetProgressPercent: null,
+  budgetAvailableAmount: null,
   totalContractedAmount: 0,
   totalPaidAmount: 0,
   remainingAmount: 0,

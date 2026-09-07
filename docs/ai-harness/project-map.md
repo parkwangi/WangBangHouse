@@ -15,6 +15,13 @@ This map is for AI agents and contributors who need to find the right place to m
 The Korean public-holiday integration is isolated in
 `apps/web/src/adapters/kasi/get-korean-holidays.ts`.
 
+Wedding Settings live in `/settings`, with `/api/wedding/settings` as the
+browser transport, `apps/web/src/application/wedding/settings.ts` as the
+application entry point, and `packages/repositories/src/wedding/settings`
+sharing the Wedding file aggregate. Request contracts are in
+`packages/validator/src/wedding/settings`; response contracts and the API class
+are in `packages/api/src/wedding/settings`.
+
 ## Shared UI
 
 - Components live in `packages/ui/src/components`.
