@@ -1,6 +1,6 @@
 # Wedding Settings and Household Dashboard Scope
 
-Status: in progress (2026-09-07).
+Status: completed (2026-09-07).
 
 ## Goal
 
@@ -55,4 +55,7 @@ and household dashboard implementation.
 - Isolated production browser checks passed: validation, settings save/edit,
   125% over-budget display, desktop/mobile layout, persistence across restart,
   clearing settings, and corrupt-file error without overwrite.
-- Household dashboard scope remains.
+- Household dashboard scope recorded in
+  `docs/product-specs/household-dashboard.md`: monthly ledger summary, today's
+  schedules, next seven days, feature links, date boundaries, independent error
+  states, and implementation acceptance criteria. Implementation is deferred.
