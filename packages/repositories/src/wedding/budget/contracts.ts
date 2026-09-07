@@ -6,76 +6,96 @@ import path from 'node:path';
 
 import { BUDGET_CONTRACT_ALLOWED_EXTENSIONS } from '@repo/constants/wedding';
 
-import { pool } from '../../db/pool';
+import type { BudgetContractMetadata } from '../file-repository';
+import { weddingFileRepository } from '../file-repository';
 
-const contractsDirectory = path.join(process.cwd(), 'storage', 'contracts');
-
-interface ContractRow {
-  id: string;
-  storage_path: string;
-  original_file_name: string;
-  mime_type: string;
-}
+const contractsDirectory = path.join(
+  process.cwd(),
+  'storage',
+  'local',
+  'wedding-contracts',
+);
+const contractStoragePrefix = 'storage/local/wedding-contracts/';
 
 export async function storeBudgetContract(budgetItemId: string, file: File) {
   await mkdir(contractsDirectory, { recursive: true });
 
+  const contractId = randomUUID();
   const extension = getExtension(file.name);
   const storedFileName = `${randomUUID()}${extension}`;
   const absolutePath = path.join(contractsDirectory, storedFileName);
-  const storagePath = path.posix.join('storage', 'contracts', storedFileName);
+  const storagePath = path.posix.join(
+    'storage',
+    'local',
+    'wedding-contracts',
+    storedFileName,
+  );
 
   await writeFile(absolutePath, Buffer.from(await file.arrayBuffer()));
 
   try {
-    const result = await pool.query<ContractRow>(
-      `
-        insert into documents (
-          related_type,
-          related_id,
-          title,
-          document_type,
-          storage_provider,
-          storage_path,
-          original_file_name,
-          mime_type,
-          size_bytes
-        )
-        values ('budget_item', $1, $2, 'contract', 'local', $3, $4, $5, $6)
-        returning id, storage_path, original_file_name, mime_type
-      `,
-      [budgetItemId, file.name, storagePath, file.name, file.type, file.size],
-    );
+    await weddingFileRepository.mutate((weddingFile) => {
+      const budgetItem = weddingFile.budgetItems.find(
+        (item) => item.id === budgetItemId,
+      );
+      if (!budgetItem) throw new Error('예산 항목을 찾을 수 없습니다.');
 
-    return result.rows[0];
+      const contract: BudgetContractMetadata = {
+        id: contractId,
+        budgetItemId,
+        storagePath,
+        originalFileName: file.name,
+        mimeType: file.type || 'application/octet-stream',
+        sizeBytes: file.size,
+        createdAt: new Date().toISOString(),
+      };
+      weddingFile.contracts.push(contract);
+      budgetItem.contractId = contractId;
+      budgetItem.contractFileName = file.name;
+      budgetItem.updatedAt = contract.createdAt;
+    });
+
+    return {
+      id: contractId,
+      storage_path: storagePath,
+      original_file_name: file.name,
+      mime_type: file.type || 'application/octet-stream',
+    };
   } catch (error) {
     await unlink(absolutePath).catch(() => undefined);
     throw error;
   }
 }
 
-export async function readBudgetContract(documentId: string) {
-  const result = await pool.query<ContractRow>(
-    `
-      select id, storage_path, original_file_name, mime_type
-      from documents
-      where id = $1
-        and related_type = 'budget_item'
-        and document_type = 'contract'
-    `,
-    [documentId],
+export async function readBudgetContract(contractId: string) {
+  const weddingFile = await weddingFileRepository.read();
+  const contract = weddingFile.contracts.find(
+    (entry) => entry.id === contractId,
   );
-  const contract = result.rows[0];
 
   if (!contract) return null;
 
-  const absolutePath = path.resolve(process.cwd(), contract.storage_path);
-  if (!absolutePath.startsWith(`${contractsDirectory}${path.sep}`)) return null;
+  const absolutePath = resolveContractPath(contract.storagePath);
+  if (!absolutePath) return null;
 
   return {
-    ...contract,
+    id: contract.id,
+    storage_path: contract.storagePath,
+    original_file_name: contract.originalFileName,
+    mime_type: contract.mimeType,
     content: await readFile(absolutePath),
   };
+}
+
+function resolveContractPath(storagePath: string) {
+  if (!storagePath.startsWith(contractStoragePrefix)) return null;
+
+  const storedFileName = storagePath.slice(contractStoragePrefix.length);
+  if (!storedFileName || storedFileName !== path.basename(storedFileName)) {
+    return null;
+  }
+
+  return path.join(contractsDirectory, storedFileName);
 }
 
 function getExtension(fileName: string) {

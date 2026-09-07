@@ -6,14 +6,12 @@ import {
   Archive,
   CalendarDays,
   ClipboardList,
-  Files,
   Heart,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
   ReceiptText,
   Settings,
-  Store,
   WalletCards,
 } from 'lucide-react';
 
@@ -21,8 +19,6 @@ const weddingMenuItems = [
   { title: 'Dashboard', href: '/wedding/dashboard', icon: LayoutDashboard },
   { title: 'Plan', href: '/wedding/plan', icon: ClipboardList },
   { title: 'Budget', href: '/wedding/budget', icon: WalletCards },
-  { title: 'Vendors', href: '/wedding/vendors', icon: Store },
-  { title: 'Documents', href: '/wedding/documents', icon: Files },
 ];
 
 const menuItems = [

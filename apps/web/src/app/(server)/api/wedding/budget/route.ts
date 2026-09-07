@@ -6,11 +6,19 @@ import {
   BUDGET_CONTRACT_ALLOWED_MIME_TYPES,
   BUDGET_CONTRACT_MAX_BYTES,
 } from '@repo/constants/wedding';
-import { createBudgetItemSchema } from '@repo/validator/wedding/budget';
+import {
+  completeBudgetItemPaymentSchema,
+  createBudgetItemSchema,
+  deleteBudgetItemSchema,
+  updateBudgetItemSchema,
+} from '@repo/validator/wedding/budget';
 
 import {
+  completeWeddingBudgetItemPayment,
   createWeddingBudgetItem,
+  deleteWeddingBudgetItem,
   getWeddingBudgetPageData,
+  updateWeddingBudgetItem,
 } from '~/application/wedding/budget';
 
 export async function GET() {
@@ -26,6 +34,23 @@ export async function GET() {
       },
       { status: 500 },
     );
+  }
+}
+
+export async function PATCH(request: Request) {
+  const parsed = completeBudgetItemPaymentSchema.safeParse(
+    await request.json(),
+  );
+  if (!parsed.success) return invalidInput(parsed.error);
+
+  try {
+    const budgetItem = await completeWeddingBudgetItemPayment(
+      parsed.data.budgetItemId,
+    );
+    revalidateBudgetPages();
+    return NextResponse.json({ ok: true, data: budgetItem });
+  } catch (error) {
+    return mutationError(error, '지급 완료로 변경하지 못했습니다.');
   }
 }
 
@@ -66,7 +91,7 @@ export async function POST(request: Request) {
       contractFile instanceof File ? contractFile : undefined,
     );
 
-    revalidatePath('/wedding/budget');
+    revalidateBudgetPages();
 
     return NextResponse.json({ ok: true, data: budgetItem });
   } catch (error) {
@@ -83,17 +108,73 @@ export async function POST(request: Request) {
   }
 }
 
+export async function PUT(request: Request) {
+  const parsed = updateBudgetItemSchema.safeParse(await request.json());
+  if (!parsed.success) return invalidInput(parsed.error);
+
+  try {
+    const budgetItem = await updateWeddingBudgetItem(parsed.data);
+    revalidateBudgetPages();
+    return NextResponse.json({ ok: true, data: budgetItem });
+  } catch (error) {
+    return mutationError(error, '예산 항목을 수정하지 못했습니다.');
+  }
+}
+
+export async function DELETE(request: Request) {
+  const parsed = deleteBudgetItemSchema.safeParse(await request.json());
+  if (!parsed.success) return invalidInput(parsed.error);
+
+  try {
+    await deleteWeddingBudgetItem(parsed.data.budgetItemId);
+    revalidateBudgetPages();
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    return mutationError(error, '예산 항목을 삭제하지 못했습니다.');
+  }
+}
+
 function getBudgetInput(formData: FormData) {
   return {
+    vendorName: getOptionalFormValue(formData, 'vendorName'),
     category: formData.get('category'),
     title: formData.get('title'),
-    estimatedAmount: formData.get('estimatedAmount'),
     contractedAmount: formData.get('contractedAmount'),
     paidAmount: formData.get('paidAmount'),
-    paymentDueDate: formData.get('paymentDueDate'),
-    balanceDueDate: formData.get('balanceDueDate'),
-    memo: formData.get('memo'),
+    contractedOn: getOptionalFormValue(formData, 'contractedOn'),
+    remainingDueOn: getOptionalFormValue(formData, 'remainingDueOn'),
+    memo: getOptionalFormValue(formData, 'memo'),
   };
+}
+
+function getOptionalFormValue(formData: FormData, name: string) {
+  return formData.get(name) ?? undefined;
+}
+
+function invalidInput(error: z.ZodError) {
+  return NextResponse.json(
+    {
+      ok: false,
+      message: '입력값을 확인해주세요.',
+      errors: z.flattenError(error).fieldErrors,
+    },
+    { status: 400 },
+  );
+}
+
+function mutationError(error: unknown, fallback: string) {
+  return NextResponse.json(
+    {
+      ok: false,
+      message: error instanceof Error ? error.message : fallback,
+    },
+    { status: 500 },
+  );
+}
+
+function revalidateBudgetPages() {
+  revalidatePath('/wedding/budget');
+  revalidatePath('/wedding/dashboard');
 }
 
 function validateContractFile(file: File) {

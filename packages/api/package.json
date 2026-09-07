@@ -18,15 +18,9 @@
     "./wedding/dashboard": "./src/wedding/dashboard/index.ts",
     "./wedding/dashboard/schema": "./src/wedding/dashboard/schema.ts",
     "./wedding/dashboard/types": "./src/wedding/dashboard/types.ts",
-    "./wedding/documents": "./src/wedding/documents/index.ts",
-    "./wedding/documents/schema": "./src/wedding/documents/schema.ts",
-    "./wedding/documents/types": "./src/wedding/documents/types.ts",
     "./wedding/plan": "./src/wedding/plan/index.ts",
     "./wedding/plan/schema": "./src/wedding/plan/schema.ts",
-    "./wedding/plan/types": "./src/wedding/plan/types.ts",
-    "./wedding/vendors": "./src/wedding/vendors/index.ts",
-    "./wedding/vendors/schema": "./src/wedding/vendors/schema.ts",
-    "./wedding/vendors/types": "./src/wedding/vendors/types.ts"
+    "./wedding/plan/types": "./src/wedding/plan/types.ts"
   },
   "scripts": {
     "format": "prettier --write .",

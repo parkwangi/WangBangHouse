@@ -27,9 +27,8 @@ Wedding feature pages live under `apps/web/src/app/(main)/wedding`.
 
 - `dashboard`: summary and D-day information.
 - `plan`: dated wedding preparation schedule items.
-- `budget`: budget ledger.
-- `vendors`: vendor records.
-- `documents`: document records.
+- `budget`: Budget Ledger with inline vendor and contract details.
+- `vendors` and `documents`: legacy URLs that redirect to the Budget Ledger.
 
 ## Verification
 

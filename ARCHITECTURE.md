@@ -24,8 +24,7 @@ packages/validator
   Zod request, form, and boundary contracts
 
 packages/repositories
-  file-backed Household Ledger and Household Calendar persistence
-  PostgreSQL-backed Wedding persistence
+  file-backed Household Ledger, Household Calendar, and Wedding persistence
 
 packages/env
   validated environment access
@@ -84,6 +83,9 @@ orchestrate persistence workflows directly.
 - Keep ignored local data under `apps/web/storage/local`. File-backed writes
   must use a temporary file and atomic replacement so an interrupted write does
   not destroy the last complete local data file.
+- Wedding uses one validated `wedding.json` aggregate for Wedding Schedule
+  Items, Budget Items with paid and remaining amounts, and contract metadata. Contract
+  binaries live beside it under `storage/local`.
 
 ## UI Rules
 

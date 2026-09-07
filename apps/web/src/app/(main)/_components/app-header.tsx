@@ -12,8 +12,6 @@ const routeLabels: Record<string, { section?: string; title: string }> = {
   '/wedding/dashboard': { section: 'Wedding', title: 'Dashboard' },
   '/wedding/plan': { section: 'Wedding', title: 'Plan' },
   '/wedding/budget': { section: 'Wedding', title: 'Budget' },
-  '/wedding/vendors': { section: 'Wedding', title: 'Vendors' },
-  '/wedding/documents': { section: 'Wedding', title: 'Documents' },
   '/archive': { title: 'Archive' },
   '/settings': { title: 'Settings' },
 };

@@ -4,6 +4,8 @@ import { getApiErrorMessage } from '~/api/error';
 import { WeddingBudgetDesktopPage } from '~/app/(main)/wedding/budget/_components/desktop-page';
 import { getWeddingBudgetPageData } from '~/application/wedding/budget';
 
+export const dynamic = 'force-dynamic';
+
 interface WeddingBudgetData {
   items: BudgetItem[];
   summary: BudgetSummary;
@@ -11,7 +13,6 @@ interface WeddingBudgetData {
 }
 
 const emptySummary: BudgetSummary = {
-  totalEstimatedAmount: 0,
   totalContractedAmount: 0,
   totalPaidAmount: 0,
   remainingAmount: 0,

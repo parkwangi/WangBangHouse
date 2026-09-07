@@ -10,10 +10,9 @@
     "./household/ledger/file-repository": "./src/household/ledger/file-repository.ts",
     "./wedding/budget": "./src/wedding/budget/index.ts",
     "./wedding/budget/contracts": "./src/wedding/budget/contracts.ts",
+    "./wedding/file-repository": "./src/wedding/file-repository.ts",
     "./wedding/dashboard": "./src/wedding/dashboard/index.ts",
-    "./wedding/documents": "./src/wedding/documents/index.ts",
-    "./wedding/plan": "./src/wedding/plan/index.ts",
-    "./wedding/vendors": "./src/wedding/vendors/index.ts"
+    "./wedding/plan": "./src/wedding/plan/index.ts"
   },
   "scripts": {
     "format": "prettier --write .",
@@ -29,7 +28,8 @@
     "@repo/constants": "workspace:*",
     "@repo/env": "workspace:*",
     "pg": "^8.22.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",

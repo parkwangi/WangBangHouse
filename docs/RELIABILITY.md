@@ -12,18 +12,13 @@
 
 ## Runtime Dependencies
 
-The Household Ledger and Household Calendar require only a writable
-`apps/web/storage/local` directory. Their initial JSON files are created on the
-first write.
+The Household Ledger, Household Calendar, and Wedding areas require only a
+writable `apps/web/storage/local` directory. Their initial JSON files and
+Wedding contract directory are created on the first write. No database or
+environment setup is required for these product flows.
 
-Local DB-backed Wedding flows require PostgreSQL from `docker-compose.yml`.
-
-Setup:
-
-1. `cp .env.example .env`
-2. `docker compose up -d`
-3. `cp apps/web/.env.example apps/web/.env.local`
-4. `pnpm db:setup`
+PostgreSQL migrations and development scripts remain in the repository for
+future server-backed work, but they are outside the current runtime path.
 
 ## Agent Verification Expectations
 

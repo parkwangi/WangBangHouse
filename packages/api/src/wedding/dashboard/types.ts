@@ -6,23 +6,19 @@ export interface DashboardScheduleItem {
   dday: number | null;
 }
 
-export interface DashboardPayment {
+export interface DashboardBalance {
   id: string;
   title: string;
   category: string;
-  paymentDueDate: string | null;
-  contractedAmount: number | null;
-  paidAmount: number;
+  vendorName: string | null;
+  dueOn: string;
+  remainingAmount: number;
 }
 
 export interface WeddingDashboardData {
-  totalEstimatedAmount: number;
   totalContractedAmount: number;
   totalPaidAmount: number;
   remainingAmount: number;
-  upcomingScheduleItemCount: number;
-  vendorCount: number;
-  documentCount: number;
   upcomingScheduleItems: DashboardScheduleItem[];
-  upcomingPayments: DashboardPayment[];
+  upcomingBalances: DashboardBalance[];
 }

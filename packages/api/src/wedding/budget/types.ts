@@ -1,22 +1,25 @@
+import type { weddingBudgetCategories } from '@repo/validator/wedding/budget';
+
+export type WeddingBudgetCategory = (typeof weddingBudgetCategories)[number];
+
 export interface BudgetItem {
   id: string;
-  vendorId: string | null;
-  category: string;
+  vendorName: string | null;
+  category: WeddingBudgetCategory;
   title: string;
-  estimatedAmount: number;
-  contractedAmount: number | null;
+  contractedAmount: number;
+  contractedOn: string | null;
   paidAmount: number;
-  paymentDueDate: string | null;
-  balanceDueDate: string | null;
+  remainingAmount: number;
+  remainingDueOn: string | null;
   memo: string | null;
-  contractDocumentId: string | null;
+  contractId: string | null;
   contractFileName: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
 export interface BudgetSummary {
-  totalEstimatedAmount: number;
   totalContractedAmount: number;
   totalPaidAmount: number;
   remainingAmount: number;

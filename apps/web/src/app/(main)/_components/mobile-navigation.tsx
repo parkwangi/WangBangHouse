@@ -4,9 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   CalendarDays,
+  ClipboardList,
   LayoutDashboard,
   ReceiptText,
-  Store,
   WalletCards,
 } from 'lucide-react';
 
@@ -14,8 +14,8 @@ const items = [
   { title: '가계부', href: '/ledger', icon: ReceiptText },
   { title: '일정', href: '/calendar', icon: CalendarDays },
   { title: '홈', href: '/wedding/dashboard', icon: LayoutDashboard },
+  { title: '준비', href: '/wedding/plan', icon: ClipboardList },
   { title: '예산', href: '/wedding/budget', icon: WalletCards },
-  { title: '업체', href: '/wedding/vendors', icon: Store },
 ];
 
 export function MobileNavigation() {

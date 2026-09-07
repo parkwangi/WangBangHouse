@@ -1,24 +1,27 @@
 import { z } from 'zod';
 
+import { weddingBudgetCategories } from '@repo/validator/wedding/budget';
+
+export const weddingBudgetCategorySchema = z.enum(weddingBudgetCategories);
+
 export const budgetItemSchema = z.object({
   id: z.string(),
-  vendorId: z.string().nullable(),
-  category: z.string(),
+  vendorName: z.string().nullable(),
+  category: weddingBudgetCategorySchema,
   title: z.string(),
-  estimatedAmount: z.number(),
-  contractedAmount: z.number().nullable(),
+  contractedAmount: z.number(),
+  contractedOn: z.string().nullable(),
   paidAmount: z.number(),
-  paymentDueDate: z.string().nullable(),
-  balanceDueDate: z.string().nullable(),
+  remainingAmount: z.number(),
+  remainingDueOn: z.string().nullable(),
   memo: z.string().nullable(),
-  contractDocumentId: z.string().nullable(),
+  contractId: z.string().nullable(),
   contractFileName: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
 
 export const budgetSummarySchema = z.object({
-  totalEstimatedAmount: z.number(),
   totalContractedAmount: z.number(),
   totalPaidAmount: z.number(),
   remainingAmount: z.number(),

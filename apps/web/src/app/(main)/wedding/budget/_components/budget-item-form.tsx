@@ -1,104 +1,120 @@
 'use client';
 
-import type { UseFormRegisterReturn } from 'react-hook-form';
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { FileText, Plus, WalletCards, X } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { FileText, Pencil, Plus, WalletCards, X } from 'lucide-react';
+import {
+  FormProvider,
+  useController,
+  useForm,
+  useFormContext,
+  useFormState,
+} from 'react-hook-form';
 
+import type { BudgetItem } from '@repo/api/wedding/budget/types';
 import type {
-  CreateBudgetItemFormInput,
-  CreateBudgetItemInput,
+  UpdateBudgetItemFormInput,
+  UpdateBudgetItemInput,
 } from '@repo/validator/wedding/budget';
+import { Alert, AlertDescription } from '@repo/ui/components/alert';
 import { Button } from '@repo/ui/components/button';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@repo/ui/components/dialog';
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@repo/ui/components/field';
 import { Input } from '@repo/ui/components/input';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@repo/ui/components/select';
 import { Textarea } from '@repo/ui/components/textarea';
-import { createBudgetItemSchema } from '@repo/validator/wedding/budget';
+import {
+  updateBudgetItemSchema,
+  weddingBudgetCategories,
+} from '@repo/validator/wedding/budget';
 
 import { weddingBudgetApi } from '~/api/client/budget';
 import { getApiErrorMessage } from '~/api/error';
 
-const categoryOptions = [
-  '예식장',
-  '스튜디오',
-  '드레스',
-  '메이크업',
-  '예물·예단',
-  '신혼여행',
-  '혼수',
-  '기타',
-];
+interface BudgetItemFormProps {
+  disabled?: boolean;
+  item?: BudgetItem;
+}
 
-const defaultValues: CreateBudgetItemFormInput = {
-  category: '',
-  title: '',
-  estimatedAmount: '',
-  contractedAmount: '',
-  paidAmount: '',
-  paymentDueDate: '',
-  balanceDueDate: '',
-  memo: '',
-};
-
-export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
+export function BudgetItemForm({
+  disabled = false,
+  item,
+}: BudgetItemFormProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const [contractFile, setContractFile] = useState<File | null>(null);
   const [contractError, setContractError] = useState<string | null>(null);
-
   const form = useForm<
-    CreateBudgetItemFormInput,
+    UpdateBudgetItemFormInput,
     unknown,
-    CreateBudgetItemInput
+    UpdateBudgetItemInput
   >({
-    resolver: zodResolver(createBudgetItemSchema),
-    defaultValues,
+    resolver: zodResolver(updateBudgetItemSchema),
+    mode: 'onChange',
+    defaultValues: getDefaultValues(item),
   });
 
   function changeOpen(nextOpen: boolean) {
     if (isPending) return;
-    setOpen(nextOpen);
-    if (!nextOpen) {
-      form.reset(defaultValues);
-      setFormMessage(null);
-      setContractFile(null);
-      setContractError(null);
-    }
+    if (nextOpen) setOpen(true);
+    else closeAndReset();
   }
 
-  function onSubmit(input: CreateBudgetItemInput) {
+  function closeAndReset() {
+    setOpen(false);
+    form.reset(getDefaultValues(item));
     setFormMessage(null);
+    setContractFile(null);
+    setContractError(null);
+  }
 
+  function onSubmit(input: UpdateBudgetItemInput) {
+    setFormMessage(null);
     startTransition(async () => {
-      const result = await weddingBudgetApi
-        .createBudgetItem(input, contractFile ?? undefined)
-        .catch(async (error: unknown) => ({
-          ok: false as const,
-          message: await getApiErrorMessage(
-            error,
-            '예산 항목을 추가하지 못했습니다.',
-          ),
-        }));
+      const result = await (
+        item
+          ? weddingBudgetApi.updateBudgetItem(input)
+          : weddingBudgetApi.createBudgetItem(input, contractFile ?? undefined)
+      ).catch(async (error: unknown) => ({
+        ok: false as const,
+        message: await getApiErrorMessage(
+          error,
+          item
+            ? '예산 항목을 수정하지 못했습니다.'
+            : '예산 항목을 추가하지 못했습니다.',
+        ),
+      }));
 
       if (!result.ok) {
-        setFormMessage(result.message ?? '예산 항목을 추가하지 못했습니다.');
+        setFormMessage(result.message ?? '예산 항목을 저장하지 못했습니다.');
         return;
       }
 
-      form.reset(defaultValues);
-      setContractFile(null);
-      setOpen(false);
+      closeAndReset();
       router.refresh();
     });
   }
@@ -106,208 +122,328 @@ export function BudgetItemForm({ disabled = false }: { disabled?: boolean }) {
   return (
     <Dialog open={open} onOpenChange={changeOpen}>
       <DialogTrigger asChild>
-        <Button disabled={disabled}>
-          <Plus className="size-4" aria-hidden="true" />
-          예산 추가
+        <Button
+          disabled={disabled}
+          variant={item ? 'outline' : 'default'}
+          size={item ? 'sm' : 'default'}
+        >
+          {item ? (
+            <Pencil data-icon="inline-start" aria-hidden="true" />
+          ) : (
+            <Plus data-icon="inline-start" aria-hidden="true" />
+          )}
+          {item ? '항목 수정' : '비용 추가'}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <WalletCards className="text-primary size-5" aria-hidden="true" />
-            예산 항목 추가
+            <WalletCards aria-hidden="true" />
+            {item ? '비용 항목 수정' : '비용 항목 추가'}
           </DialogTitle>
           <DialogDescription>
-            예상 금액부터 결제 현황까지 한 항목으로 기록합니다.
+            계약 금액과 이미 지급한 계약금, 남은 잔금을 함께 기록합니다.
           </DialogDescription>
         </DialogHeader>
 
-        <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
-          <p className="text-muted-foreground text-xs">
-            <span className="text-destructive">*</span> 표시는 필수 항목입니다.
-          </p>
-
-          <div className="grid gap-4 sm:grid-cols-[180px_1fr]">
-            <Field
-              label="카테고리"
-              required
-              error={form.formState.errors.category?.message}
-            >
-              <select
-                {...form.register('category')}
-                className="border-input bg-background focus-visible:ring-ring/50 h-10 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-[3px]"
+        <FormProvider {...form}>
+          <form
+            className="flex flex-col gap-5"
+            onSubmit={form.handleSubmit(onSubmit)}
+          >
+            <IdentityFields disabled={isPending} />
+            <AmountFields disabled={isPending} />
+            <MemoField disabled={isPending} />
+            {item ? null : (
+              <ContractField
                 disabled={isPending}
-                aria-required="true"
-                aria-invalid={Boolean(form.formState.errors.category)}
-              >
-                <option value="">선택</option>
-                {categoryOptions.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </Field>
-
-            <Field
-              label="항목명"
-              required
-              error={form.formState.errors.title?.message}
-            >
-              <Input
-                {...form.register('title')}
-                placeholder="예: 본식 대관료"
-                disabled={isPending}
-                aria-required="true"
-                aria-invalid={Boolean(form.formState.errors.title)}
+                file={contractFile}
+                error={contractError}
+                onFileChange={(file, error) => {
+                  setContractFile(file);
+                  setContractError(error);
+                }}
               />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-3">
-            <AmountField
-              label="예상 금액"
-              required
-              registration={form.register('estimatedAmount')}
-              error={form.formState.errors.estimatedAmount?.message}
-              disabled={isPending}
-            />
-            <AmountField
-              label="계약 금액"
-              registration={form.register('contractedAmount')}
-              error={form.formState.errors.contractedAmount?.message}
-              disabled={isPending}
-            />
-            <AmountField
-              label="결제 완료"
-              registration={form.register('paidAmount')}
-              error={form.formState.errors.paidAmount?.message}
-              disabled={isPending}
-            />
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="다음 결제일"
-              optional
-              error={form.formState.errors.paymentDueDate?.message}
-            >
-              <Input
-                type="date"
-                {...form.register('paymentDueDate')}
-                disabled={isPending}
-                aria-invalid={Boolean(form.formState.errors.paymentDueDate)}
-              />
-            </Field>
-            <Field
-              label="잔금 결제일"
-              optional
-              error={form.formState.errors.balanceDueDate?.message}
-            >
-              <Input
-                type="date"
-                {...form.register('balanceDueDate')}
-                disabled={isPending}
-                aria-invalid={Boolean(form.formState.errors.balanceDueDate)}
-              />
-            </Field>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="비고"
-              optional
-              error={form.formState.errors.memo?.message}
-            >
-              <Textarea
-                {...form.register('memo')}
-                rows={4}
-                placeholder="견적 조건이나 확인할 내용"
-                disabled={isPending}
-                className="min-h-24 resize-none"
-                aria-invalid={Boolean(form.formState.errors.memo)}
-              />
-            </Field>
-
-            <Field label="계약서" optional error={contractError ?? undefined}>
-              <div className="border-input flex min-h-24 flex-col justify-center rounded-md border border-dashed p-3">
-                {contractFile ? (
-                  <div className="flex items-center gap-3">
-                    <FileText
-                      className="text-muted-foreground size-5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium">
-                        {contractFile.name}
-                      </p>
-                      <p className="text-muted-foreground text-xs">
-                        {formatFileSize(contractFile.size)}
-                      </p>
-                    </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => {
-                        setContractFile(null);
-                      }}
-                      disabled={isPending}
-                    >
-                      <X className="size-4" aria-hidden="true" />
-                      <span className="sr-only">계약서 제거</span>
-                    </Button>
-                  </div>
-                ) : (
-                  <Input
-                    type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                    disabled={isPending}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0] ?? null;
-                      const error = file ? validateContractFile(file) : null;
-                      setContractError(error);
-                      setContractFile(error ? null : file);
-                    }}
-                    aria-invalid={Boolean(contractError)}
-                  />
-                )}
-                <p className="text-muted-foreground mt-2 text-xs">
-                  PDF, JPG, PNG · 최대 10MB
-                </p>
-              </div>
-            </Field>
-          </div>
-
-          {formMessage ? (
-            <p
-              className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-3 py-2 text-sm"
-              role="alert"
-            >
-              {formMessage}
-            </p>
-          ) : null}
-
-          <div className="flex justify-end gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
+            )}
+            {formMessage ? (
+              <Alert variant="destructive">
+                <AlertDescription>{formMessage}</AlertDescription>
+              </Alert>
+            ) : null}
+            <SubmitFooter
+              editing={Boolean(item)}
+              pending={isPending}
+              onCancel={() => {
                 changeOpen(false);
               }}
-              disabled={isPending}
-            >
-              취소
-            </Button>
-            <Button type="submit" disabled={isPending}>
-              <Plus className="size-4" aria-hidden="true" />
-              {isPending ? '추가 중...' : '예산 항목 추가'}
-            </Button>
-          </div>
-        </form>
+            />
+          </form>
+        </FormProvider>
       </DialogContent>
     </Dialog>
   );
+}
+
+function IdentityFields({ disabled }: { disabled: boolean }) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<UpdateBudgetItemFormInput>();
+
+  return (
+    <FieldGroup className="grid gap-4 sm:grid-cols-3">
+      <CategoryField disabled={disabled} />
+      <Field data-invalid={Boolean(errors.title)}>
+        <FieldLabel htmlFor="budget-title">항목명 *</FieldLabel>
+        <Input
+          id="budget-title"
+          placeholder="예: 본식 대관료"
+          {...register('title')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.title)}
+        />
+        <FieldError errors={[errors.title]} />
+      </Field>
+      <Field data-invalid={Boolean(errors.vendorName)}>
+        <FieldLabel htmlFor="budget-vendor-name">업체명</FieldLabel>
+        <Input
+          id="budget-vendor-name"
+          placeholder="예: 행복웨딩홀"
+          {...register('vendorName')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.vendorName)}
+        />
+        <FieldError errors={[errors.vendorName]} />
+      </Field>
+    </FieldGroup>
+  );
+}
+
+function CategoryField({ disabled }: { disabled: boolean }) {
+  const { field, fieldState } = useController<UpdateBudgetItemFormInput>({
+    name: 'category',
+  });
+
+  return (
+    <Field data-invalid={fieldState.invalid}>
+      <FieldLabel htmlFor="budget-category">카테고리 *</FieldLabel>
+      <Select
+        value={typeof field.value === 'string' ? field.value : undefined}
+        onValueChange={field.onChange}
+        disabled={disabled}
+      >
+        <SelectTrigger
+          id="budget-category"
+          aria-invalid={fieldState.invalid}
+        >
+          <SelectValue placeholder="카테고리 선택" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {weddingBudgetCategories.map((category) => (
+              <SelectItem key={category} value={category}>
+                {category}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <FieldError errors={[fieldState.error]} />
+    </Field>
+  );
+}
+
+function AmountFields({ disabled }: { disabled: boolean }) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<UpdateBudgetItemFormInput>();
+
+  return (
+    <FieldGroup className="grid gap-4 sm:grid-cols-2">
+      <Field data-invalid={Boolean(errors.contractedAmount)}>
+        <FieldLabel htmlFor="budget-contracted-amount">계약 금액 *</FieldLabel>
+        <Input
+          id="budget-contracted-amount"
+          type="number"
+          min={0}
+          step={1}
+          inputMode="numeric"
+          {...register('contractedAmount')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.contractedAmount)}
+        />
+        <FieldError errors={[errors.contractedAmount]} />
+      </Field>
+      <Field data-invalid={Boolean(errors.paidAmount)}>
+        <FieldLabel htmlFor="budget-paid-amount">
+          지급한 금액 (계약금) *
+        </FieldLabel>
+        <Input
+          id="budget-paid-amount"
+          type="number"
+          min={0}
+          step={1}
+          inputMode="numeric"
+          {...register('paidAmount')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.paidAmount)}
+        />
+        <FieldDescription>
+          처음에는 이미 낸 계약금을 입력하고, 추가 지급분은 수정해주세요.
+        </FieldDescription>
+        <FieldError errors={[errors.paidAmount]} />
+      </Field>
+      <Field data-invalid={Boolean(errors.contractedOn)}>
+        <FieldLabel htmlFor="budget-contracted-on">계약일</FieldLabel>
+        <Input
+          id="budget-contracted-on"
+          type="date"
+          {...register('contractedOn')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.contractedOn)}
+        />
+        <FieldError errors={[errors.contractedOn]} />
+      </Field>
+      <Field data-invalid={Boolean(errors.remainingDueOn)}>
+        <FieldLabel htmlFor="budget-remaining-due-on">잔금 예정일</FieldLabel>
+        <Input
+          id="budget-remaining-due-on"
+          type="date"
+          {...register('remainingDueOn')}
+          disabled={disabled}
+          aria-invalid={Boolean(errors.remainingDueOn)}
+        />
+        <FieldError errors={[errors.remainingDueOn]} />
+      </Field>
+    </FieldGroup>
+  );
+}
+
+function MemoField({ disabled }: { disabled: boolean }) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext<UpdateBudgetItemFormInput>();
+
+  return (
+    <Field data-invalid={Boolean(errors.memo)}>
+      <FieldLabel htmlFor="budget-memo">비고</FieldLabel>
+      <Textarea
+        id="budget-memo"
+        {...register('memo')}
+        rows={3}
+        placeholder="견적 조건이나 확인할 내용"
+        disabled={disabled}
+        aria-invalid={Boolean(errors.memo)}
+      />
+      <FieldError errors={[errors.memo]} />
+    </Field>
+  );
+}
+
+function ContractField({
+  disabled,
+  file,
+  error,
+  onFileChange,
+}: {
+  disabled: boolean;
+  file: File | null;
+  error: string | null;
+  onFileChange: (file: File | null, error: string | null) => void;
+}) {
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor="budget-contract">계약서</FieldLabel>
+      {file ? (
+        <div className="border-input flex items-center gap-3 rounded-md border p-3">
+          <FileText aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{file.name}</p>
+            <p className="text-muted-foreground text-xs">
+              {formatFileSize(file.size)}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            onClick={() => {
+              onFileChange(null, null);
+            }}
+            disabled={disabled}
+          >
+            <X aria-hidden="true" />
+            <span className="sr-only">계약서 제거</span>
+          </Button>
+        </div>
+      ) : (
+        <Input
+          id="budget-contract"
+          type="file"
+          accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+          disabled={disabled}
+          onChange={(event) => {
+            const nextFile = event.target.files?.[0] ?? null;
+            const nextError = nextFile ? validateContractFile(nextFile) : null;
+            onFileChange(nextError ? null : nextFile, nextError);
+          }}
+          aria-invalid={Boolean(error)}
+        />
+      )}
+      <FieldDescription>PDF, JPG, PNG · 최대 10MB</FieldDescription>
+      <FieldError errors={error ? [{ message: error }] : undefined} />
+    </Field>
+  );
+}
+
+function SubmitFooter({
+  editing,
+  pending,
+  onCancel,
+}: {
+  editing: boolean;
+  pending: boolean;
+  onCancel: () => void;
+}) {
+  const { control } = useFormContext<UpdateBudgetItemFormInput>();
+  const { isValid } = useFormState({ control });
+
+  return (
+    <DialogFooter>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={onCancel}
+        disabled={pending}
+      >
+        취소
+      </Button>
+      <Button type="submit" disabled={pending || !isValid}>
+        {editing ? (
+          <Pencil data-icon="inline-start" aria-hidden="true" />
+        ) : (
+          <Plus data-icon="inline-start" aria-hidden="true" />
+        )}
+        {pending ? '저장 중...' : editing ? '수정 저장' : '비용 항목 추가'}
+      </Button>
+    </DialogFooter>
+  );
+}
+
+function getDefaultValues(item?: BudgetItem): UpdateBudgetItemFormInput {
+  return {
+    budgetItemId: item?.id ?? 'new',
+    vendorName: item?.vendorName ?? '',
+    category: item?.category ?? weddingBudgetCategories[0],
+    title: item?.title ?? '',
+    contractedAmount: item?.contractedAmount ?? '',
+    paidAmount: item?.paidAmount ?? '',
+    contractedOn: item?.contractedOn ?? '',
+    remainingDueOn: item?.remainingDueOn ?? '',
+    memo: item?.memo ?? '',
+  };
 }
 
 function validateContractFile(file: File) {
@@ -320,78 +456,4 @@ function validateContractFile(file: File) {
 function formatFileSize(size: number) {
   if (size < 1024 * 1024) return `${Math.ceil(size / 1024)}KB`;
   return `${(size / 1024 / 1024).toFixed(1)}MB`;
-}
-
-function AmountField({
-  label,
-  required = false,
-  registration,
-  error,
-  disabled,
-}: {
-  label: string;
-  required?: boolean;
-  registration: UseFormRegisterReturn;
-  error?: string;
-  disabled: boolean;
-}) {
-  return (
-    <Field label={label} required={required} optional={!required} error={error}>
-      <div className="relative">
-        <Input
-          type="number"
-          min={0}
-          step={1}
-          inputMode="numeric"
-          placeholder="0"
-          {...registration}
-          disabled={disabled}
-          className="pr-8 text-right"
-          aria-required={required ? 'true' : undefined}
-          aria-invalid={Boolean(error)}
-        />
-        <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm">
-          원
-        </span>
-      </div>
-    </Field>
-  );
-}
-
-function Field({
-  label,
-  required = false,
-  optional = false,
-  error,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  optional?: boolean;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="flex items-center gap-1 text-sm font-medium">
-        {label}
-        {required ? (
-          <span className="text-destructive" aria-label="필수">
-            *
-          </span>
-        ) : null}
-        {optional ? (
-          <span className="text-muted-foreground text-xs font-normal">
-            선택
-          </span>
-        ) : null}
-      </span>
-      {children}
-      {error ? (
-        <span className="text-destructive block text-xs" role="alert">
-          {error}
-        </span>
-      ) : null}
-    </label>
-  );
 }

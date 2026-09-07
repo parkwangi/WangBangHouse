@@ -3,7 +3,7 @@
 ## Purpose
 
 The Household Ledger records one household's general income and expenses. It is
-separate from the Wedding Budget Ledger, which tracks estimated, contracted,
+separate from the Wedding Budget Ledger, which tracks contracted,
 and paid wedding purchases.
 
 ## Product Scope

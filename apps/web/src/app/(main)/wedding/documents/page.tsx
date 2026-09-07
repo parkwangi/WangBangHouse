@@ -1,38 +1,5 @@
-import type { DocumentMetadata } from '@repo/api/wedding/documents/types';
-import type { Vendor } from '@repo/api/wedding/vendors/types';
+import { redirect } from 'next/navigation';
 
-import { getApiErrorMessage } from '~/api/error';
-import { DocumentsDesktopPage } from '~/app/(main)/wedding/documents/_components/desktop-page';
-import { getWeddingDocumentsPageData } from '~/application/wedding/documents';
-
-interface DocumentsData {
-  documents: DocumentMetadata[];
-  vendors: Vendor[];
-  setupError: string | null;
-}
-
-export default async function DocumentsPage() {
-  const data = await getDocumentsData();
-
-  return <DocumentsDesktopPage {...data} />;
-}
-
-async function getDocumentsData(): Promise<DocumentsData> {
-  try {
-    const data = await getWeddingDocumentsPageData();
-
-    return {
-      ...data,
-      setupError: null,
-    };
-  } catch (error) {
-    return {
-      documents: [],
-      vendors: [],
-      setupError: await getApiErrorMessage(
-        error,
-        'Documents 데이터를 불러오지 못했습니다.',
-      ),
-    };
-  }
+export default function DocumentsPage() {
+  redirect('/wedding/budget');
 }

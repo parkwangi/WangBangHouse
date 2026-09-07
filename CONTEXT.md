@@ -28,6 +28,11 @@ _Avoid_: Wedding Plan, project calendar
 One single-day item in the Household Calendar, with an optional time range.
 _Avoid_: Wedding Schedule Item, task
 
+**Wedding**:
+The area for organizing one wedding's preparation schedule and finances,
+especially dated preparation, money already paid, and remaining balances.
+_Avoid_: Wedding project, wedding workspace
+
 **Wedding Settings**:
 The one wedding's shared details, such as its date, venue, and target budget.
 _Avoid_: Wedding account, wedding workspace
@@ -45,17 +50,21 @@ A calendar used only to record dated wedding preparation schedule items.
 _Avoid_: Checklist, task board, project plan
 
 **Budget Ledger**:
-A ledger of money spent, contracted, paid, and remaining during wedding preparation.
+A ledger of contracted wedding purchases, money already paid, and remaining
+balances during wedding preparation.
 _Avoid_: Project budget
 
 **Budget Item**:
-One estimated or contracted wedding purchase, optionally associated with a vendor.
+One contracted wedding purchase, including its category, optional vendor and
+contract file, cumulative paid amount, and optional remaining-balance due date.
 _Avoid_: Payment, expense transaction
 
-**Payment Installment**:
-An expected portion of a Budget Item that is due separately, such as a deposit, interim payment, or balance.
-_Avoid_: Paid amount, payment transaction
+**Paid Amount**:
+The cumulative amount already paid for a Budget Item. On creation this normally
+starts with the contract deposit; later payments are reflected by editing it.
+_Avoid_: Separate payment record, installment
 
-**Payment**:
-Money actually paid toward a Payment Installment.
-_Avoid_: Installment, contracted amount
+**Remaining Balance**:
+The contracted amount minus the Paid Amount. It may have one expected due date
+and can be marked fully paid from the Budget Ledger list.
+_Avoid_: Payment Installment

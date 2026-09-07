@@ -1,11 +1,16 @@
 import 'server-only';
 
-import type { CreateBudgetItemInput } from '@repo/validator/wedding/budget';
+import type {
+  CreateBudgetItemInput,
+  UpdateBudgetItemInput,
+} from '@repo/validator/wedding/budget';
 import {
+  completeBudgetItemPayment,
   createBudgetItem,
   deleteBudgetItem,
   getBudgetItems,
   getBudgetSummary,
+  updateBudgetItem,
 } from '@repo/repositories/wedding/budget';
 import {
   readBudgetContract,
@@ -34,13 +39,25 @@ export async function createWeddingBudgetItem(
 
     return {
       ...budgetItem,
-      contractDocumentId: contract?.id ?? null,
-      contractFileName: contract?.original_file_name ?? null,
+      contractId: contract.id,
+      contractFileName: contract.original_file_name,
     };
   } catch (error) {
     await deleteBudgetItem(budgetItem.id);
     throw error;
   }
+}
+
+export function updateWeddingBudgetItem(input: UpdateBudgetItemInput) {
+  return updateBudgetItem(input);
+}
+
+export function deleteWeddingBudgetItem(budgetItemId: string) {
+  return deleteBudgetItem(budgetItemId);
+}
+
+export function completeWeddingBudgetItemPayment(budgetItemId: string) {
+  return completeBudgetItemPayment(budgetItemId);
 }
 
 export function getWeddingBudgetContract(documentId: string) {

@@ -1,6 +1,6 @@
 import {
   CalendarClock,
-  CircleDollarSign,
+  CircleAlert,
   FileText,
   ReceiptText,
   Wallet,
@@ -8,9 +8,34 @@ import {
 
 import type { BudgetItem, BudgetSummary } from '@repo/api/wedding/budget/types';
 import { formatShortDate } from '@repo/api/wedding/shared/date';
-import { cn } from '@repo/ui/lib/utils';
+import { Alert, AlertDescription, AlertTitle } from '@repo/ui/components/alert';
+import { Badge } from '@repo/ui/components/badge';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@repo/ui/components/card';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@repo/ui/components/empty';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@repo/ui/components/table';
 
-import { BudgetItemForm } from '~/app/(main)/wedding/budget/_components/budget-item-form';
+import { BudgetItemForm } from './budget-item-form';
+import { BudgetItemActions } from './budget-item-actions';
 
 interface WeddingBudgetDesktopPageProps {
   items: BudgetItem[];
@@ -25,24 +50,28 @@ export function WeddingBudgetDesktopPage({
 }: WeddingBudgetDesktopPageProps) {
   return (
     <main className="p-4 md:p-6">
-      <div className="mx-auto max-w-7xl space-y-5">
+      <div className="mx-auto flex max-w-7xl flex-col gap-5">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="font-semibold">예산 현황</h2>
+            <h1 className="font-semibold">결혼 비용</h1>
             <p className="text-muted-foreground text-sm">
-              총 {items.length}개 항목
+              계약 금액과 지급한 금액, 남은 잔금을 함께 관리합니다.
             </p>
           </div>
           <BudgetItemForm disabled={Boolean(setupError)} />
         </div>
 
         {setupError ? <SetupNotice message={setupError} /> : null}
-
         <SummaryGrid summary={summary} />
 
-        <section className="space-y-3">
+        <section className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold">예산 내역</h2>
+            <div>
+              <h2 className="font-semibold">비용 내역</h2>
+              <p className="text-muted-foreground text-sm">
+                총 {items.length}개 항목
+              </p>
+            </div>
             <p className="text-muted-foreground text-xs">금액 단위: 원</p>
           </div>
 
@@ -50,11 +79,11 @@ export function WeddingBudgetDesktopPage({
             {items.length > 0 ? (
               items.map((item) => <BudgetItemCard key={item.id} item={item} />)
             ) : (
-              <EmptyState />
+              <BudgetEmptyState />
             )}
           </div>
 
-          <div className="border-border bg-background hidden overflow-x-auto rounded-md border md:block">
+          <div className="border-border bg-background hidden rounded-md border md:block">
             <BudgetTable items={items} />
           </div>
         </section>
@@ -66,37 +95,26 @@ export function WeddingBudgetDesktopPage({
 function SummaryGrid({ summary }: { summary: BudgetSummary }) {
   const cards = [
     {
-      label: '총 예상',
-      value: summary.totalEstimatedAmount,
-      icon: CircleDollarSign,
-    },
-    {
       label: '총 계약',
       value: summary.totalContractedAmount,
       icon: ReceiptText,
     },
-    { label: '결제 완료', value: summary.totalPaidAmount, icon: Wallet },
-    { label: '남은 결제', value: summary.remainingAmount, icon: CalendarClock },
+    { label: '지급 완료', value: summary.totalPaidAmount, icon: Wallet },
+    { label: '남은 금액', value: summary.remainingAmount, icon: CalendarClock },
   ];
 
   return (
-    <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section className="grid gap-3 sm:grid-cols-3">
       {cards.map((card) => (
-        <div
-          key={card.label}
-          className="border-border bg-background min-w-0 rounded-md border p-4"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-muted-foreground text-sm">{card.label}</p>
-            <card.icon
-              className="text-muted-foreground size-4 shrink-0"
-              aria-hidden="true"
-            />
-          </div>
-          <p className="mt-3 truncate text-lg font-semibold sm:text-xl">
-            {formatCurrency(card.value)}
-          </p>
-        </div>
+        <Card key={card.label} className="min-w-0 gap-3 py-4 shadow-none">
+          <CardHeader className="grid grid-cols-[1fr_auto] items-center px-4">
+            <CardDescription>{card.label}</CardDescription>
+            <card.icon className="text-muted-foreground" aria-hidden="true" />
+          </CardHeader>
+          <CardContent className="truncate px-4 text-lg font-semibold tabular-nums sm:text-xl">
+            {formatCurrency(card.value)}원
+          </CardContent>
+        </Card>
       ))}
     </section>
   );
@@ -104,117 +122,105 @@ function SummaryGrid({ summary }: { summary: BudgetSummary }) {
 
 function BudgetTable({ items }: { items: BudgetItem[] }) {
   return (
-    <table className="w-full min-w-275 table-fixed text-sm">
-      <thead className="bg-muted/50 text-muted-foreground">
-        <tr className="border-border border-b text-left">
-          <th className="w-[11%] px-4 py-3 font-medium">카테고리</th>
-          <th className="w-[20%] px-4 py-3 font-medium">항목</th>
-          <th className="w-[11%] px-4 py-3 text-right font-medium">예상</th>
-          <th className="w-[11%] px-4 py-3 text-right font-medium">계약</th>
-          <th className="w-[11%] px-4 py-3 text-right font-medium">결제</th>
-          <th className="w-[11%] px-4 py-3 text-right font-medium">잔액</th>
-          <th className="w-[9%] px-4 py-3 font-medium">다음 결제</th>
-          <th className="w-[9%] px-4 py-3 font-medium">잔금 결제</th>
-          <th className="w-[7%] px-4 py-3 font-medium">계약서</th>
-        </tr>
-      </thead>
-      <tbody>
+    <Table className="min-w-245 table-fixed">
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-[12%]">상태</TableHead>
+          <TableHead className="w-[28%]">항목</TableHead>
+          <TableHead className="w-[14%] text-right">계약</TableHead>
+          <TableHead className="w-[14%] text-right">지급</TableHead>
+          <TableHead className="w-[14%] text-right">남음</TableHead>
+          <TableHead className="w-[12%]">잔금 예정</TableHead>
+          <TableHead className="w-[8%]">관리</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
         {items.length > 0 ? (
           items.map((item) => (
-            <tr
-              key={item.id}
-              className="border-border hover:bg-muted/30 border-b last:border-b-0"
-            >
-              <td className="px-4 py-3 align-top">
-                <StatusLabel item={item} />
-                <p className="mt-1">{item.category}</p>
-              </td>
-              <td className="px-4 py-3 align-top">
-                <p className="truncate font-medium">{item.title}</p>
+            <TableRow key={item.id}>
+              <TableCell>
+                <StatusBadge item={item} />
+                <p className="text-muted-foreground mt-1 text-xs">
+                  {item.category}
+                </p>
+              </TableCell>
+              <TableCell className="whitespace-normal">
+                <p className="font-medium">{item.title}</p>
+                {item.vendorName ? (
+                  <p className="text-muted-foreground mt-1 text-xs">
+                    {item.vendorName}
+                  </p>
+                ) : null}
                 {item.memo ? (
                   <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
                     {item.memo}
                   </p>
                 ) : null}
-              </td>
-              <AmountCell value={item.estimatedAmount} />
+                <ContractLink item={item} />
+              </TableCell>
               <AmountCell value={item.contractedAmount} />
               <AmountCell value={item.paidAmount} />
-              <AmountCell value={getRemainingAmount(item)} emphasized />
-              <td className="px-4 py-3 align-top">
-                {formatPaymentDate(item.paymentDueDate)}
-              </td>
-              <td className="px-4 py-3 align-top">
-                {formatPaymentDate(item.balanceDueDate)}
-              </td>
-              <td className="px-4 py-3 align-top">
-                <ContractLink item={item} />
-              </td>
-            </tr>
+              <AmountCell value={item.remainingAmount} emphasized />
+              <TableCell>
+                {formatPaymentDate(item.remainingDueOn)}
+              </TableCell>
+              <TableCell>
+                <BudgetItemActions item={item} />
+              </TableCell>
+            </TableRow>
           ))
         ) : (
-          <tr>
-            <td colSpan={9}>
-              <EmptyState />
-            </td>
-          </tr>
+          <TableRow>
+            <TableCell colSpan={7}>
+              <BudgetEmptyState />
+            </TableCell>
+          </TableRow>
         )}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
 
 function BudgetItemCard({ item }: { item: BudgetItem }) {
   return (
-    <article className="border-border bg-background space-y-4 rounded-md border p-4">
-      <div className="flex items-start justify-between gap-3">
+    <Card className="gap-4 py-4 shadow-none">
+      <CardHeader className="grid grid-cols-[1fr_auto] px-4">
         <div className="min-w-0">
-          <p className="text-muted-foreground text-xs">{item.category}</p>
-          <h3 className="truncate font-semibold">{item.title}</h3>
-        </div>
-        <StatusLabel item={item} />
-      </div>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-        <MobileAmount label="예상" value={item.estimatedAmount} />
-        <MobileAmount label="계약" value={item.contractedAmount} />
-        <MobileAmount label="결제" value={item.paidAmount} />
-        <MobileAmount
-          label="잔액"
-          value={getRemainingAmount(item)}
-          emphasized
-        />
-      </dl>
-      {item.paymentDueDate ||
-      item.balanceDueDate ||
-      item.memo ||
-      item.contractDocumentId ? (
-        <div className="border-border space-y-1 border-t pt-3">
-          {item.paymentDueDate ? (
-            <p className="text-muted-foreground text-xs">
-              다음 결제 {formatPaymentDate(item.paymentDueDate)}
+          <CardDescription>{item.category}</CardDescription>
+          <CardTitle className="truncate">{item.title}</CardTitle>
+          {item.vendorName ? (
+            <p className="text-muted-foreground truncate text-xs">
+              {item.vendorName}
             </p>
           ) : null}
-          {item.balanceDueDate ? (
-            <p className="text-muted-foreground text-xs">
-              잔금 결제 {formatPaymentDate(item.balanceDueDate)}
-            </p>
-          ) : null}
-          {item.memo ? <p className="text-sm">비고: {item.memo}</p> : null}
-          <ContractLink item={item} />
         </div>
-      ) : null}
-    </article>
+        <StatusBadge item={item} />
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4 px-4">
+        <dl className="grid grid-cols-2 gap-3 text-sm">
+          <MobileAmount label="계약" value={item.contractedAmount} />
+          <MobileAmount label="지급" value={item.paidAmount} />
+          <MobileAmount label="남음" value={item.remainingAmount} emphasized />
+        </dl>
+        <p className="text-muted-foreground text-xs">
+          잔금 예정일 {formatPaymentDate(item.remainingDueOn)}
+        </p>
+        <ContractLink item={item} />
+      </CardContent>
+      <CardFooter className="justify-end px-4">
+        <BudgetItemActions item={item} />
+      </CardFooter>
+    </Card>
   );
 }
 
 function ContractLink({ item }: { item: BudgetItem }) {
-  if (!item.contractDocumentId)
-    return <span className="text-muted-foreground">-</span>;
+  if (!item.contractId) return null;
 
   return (
     <a
-      href={`/api/wedding/budget/contracts/${item.contractDocumentId}`}
-      className="text-primary inline-flex max-w-full items-center gap-1 text-xs font-medium hover:underline"
+      href={`/api/wedding/budget/contracts/${item.contractId}`}
+      className="text-primary mt-1 inline-flex max-w-full items-center gap-1 text-xs font-medium hover:underline"
     >
       <FileText className="size-3.5 shrink-0" aria-hidden="true" />
       <span className="truncate">{item.contractFileName ?? '계약서'}</span>
@@ -222,46 +228,30 @@ function ContractLink({ item }: { item: BudgetItem }) {
   );
 }
 
-function StatusLabel({ item }: { item: BudgetItem }) {
-  const remaining = getRemainingAmount(item);
-  const hasContract = item.contractedAmount !== null;
-  const label =
-    remaining === 0 && item.paidAmount > 0
-      ? '결제 완료'
-      : hasContract
-        ? '계약'
-        : '예상';
-
-  return (
-    <span
-      className={cn(
-        'inline-flex h-6 shrink-0 items-center rounded-sm px-2 text-xs font-medium',
-        label === '결제 완료'
-          ? 'bg-primary/10 text-primary'
-          : 'bg-muted text-muted-foreground',
-      )}
-    >
-      {label}
-    </span>
-  );
+function StatusBadge({ item }: { item: BudgetItem }) {
+  if (item.remainingAmount === 0 && item.paidAmount > 0) {
+    return <Badge variant="positive">지급 완료</Badge>;
+  }
+  return <Badge variant="outline">계약</Badge>;
 }
 
 function AmountCell({
   value,
   emphasized = false,
 }: {
-  value: number | null;
+  value: number;
   emphasized?: boolean;
 }) {
   return (
-    <td
-      className={cn(
-        'px-4 py-3 text-right align-top tabular-nums',
-        emphasized && 'font-semibold',
-      )}
+    <TableCell
+      className={
+        emphasized
+          ? 'text-right font-semibold tabular-nums'
+          : 'text-right tabular-nums'
+      }
     >
       {formatCurrency(value)}
-    </td>
+    </TableCell>
   );
 }
 
@@ -271,46 +261,51 @@ function MobileAmount({
   emphasized = false,
 }: {
   label: string;
-  value: number | null;
+  value: number;
   emphasized?: boolean;
 }) {
   return (
     <div>
       <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className={cn('mt-1 tabular-nums', emphasized && 'font-semibold')}>
-        {formatCurrency(value)}
+      <dd
+        className={emphasized ? 'font-semibold tabular-nums' : 'tabular-nums'}
+      >
+        {formatCurrency(value)}원
       </dd>
     </div>
   );
 }
 
-function EmptyState() {
+function BudgetEmptyState() {
   return (
-    <div className="text-muted-foreground px-4 py-12 text-center text-sm">
-      등록된 예산 항목이 없습니다.
-    </div>
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <ReceiptText aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>등록된 비용 항목이 없습니다.</EmptyTitle>
+        <EmptyDescription>
+          첫 계약을 추가하면 지급한 계약금과 남은 잔금을 확인할 수 있습니다.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
   );
 }
 
 function SetupNotice({ message }: { message: string }) {
   return (
-    <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border px-4 py-3 text-sm">
-      {message}
-    </div>
+    <Alert variant="destructive">
+      <CircleAlert aria-hidden="true" />
+      <AlertTitle>Wedding 저장 파일을 확인해주세요.</AlertTitle>
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
   );
 }
 
-function getRemainingAmount(item: BudgetItem) {
-  const baseAmount = item.contractedAmount ?? item.estimatedAmount;
-  return Math.max(baseAmount - item.paidAmount, 0);
-}
-
-function formatCurrency(value: number | null) {
-  if (value === null) return '-';
-  return `${new Intl.NumberFormat('ko-KR').format(value)}원`;
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat('ko-KR').format(value);
 }
 
 function formatPaymentDate(date: string | null) {
-  if (!date) return '-';
-  return formatShortDate(date);
+  return date ? formatShortDate(date) : '-';
 }

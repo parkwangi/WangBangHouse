@@ -11,8 +11,6 @@ This map is for AI agents and contributors who need to find the right place to m
 | Dashboard          | `apps/web/src/app/(main)/wedding/dashboard` | `apps/web/src/app/(server)/api/wedding/dashboard` | `apps/web/src/application/wedding/dashboard.ts`  | `packages/repositories/src/wedding/dashboard`  | `packages/api/src/wedding/dashboard`  |
 | Plan               | `apps/web/src/app/(main)/wedding/plan`      | `apps/web/src/app/(server)/api/wedding/plan`      | `apps/web/src/application/wedding/plan.ts`       | `packages/repositories/src/wedding/plan`       | `packages/api/src/wedding/plan`       |
 | Budget Ledger      | `apps/web/src/app/(main)/wedding/budget`    | `apps/web/src/app/(server)/api/wedding/budget`    | `apps/web/src/application/wedding/budget.ts`     | `packages/repositories/src/wedding/budget`     | `packages/api/src/wedding/budget`     |
-| Vendors            | `apps/web/src/app/(main)/wedding/vendors`   | `apps/web/src/app/(server)/api/wedding/vendors`   | `apps/web/src/application/wedding/vendors.ts`    | `packages/repositories/src/wedding/vendors`    | `packages/api/src/wedding/vendors`    |
-| Documents          | `apps/web/src/app/(main)/wedding/documents` | `apps/web/src/app/(server)/api/wedding/documents` | `apps/web/src/application/wedding/documents.ts`  | `packages/repositories/src/wedding/documents`  | `packages/api/src/wedding/documents`  |
 
 The Korean public-holiday integration is isolated in
 `apps/web/src/adapters/kasi/get-korean-holidays.ts`.
@@ -24,35 +22,39 @@ The Korean public-holiday integration is isolated in
 - Global shared styles live in `packages/ui/src/styles`.
 - App global styles live in `apps/web/src/app/globals.css`.
 
-## Database
+## Database (Future/Reference)
 
 - Migrations live in `database/migrations`.
 - Migration runner: `scripts/db/migrate.mjs`.
 - Development seed: `scripts/db/seed-dev.mjs`.
 
-When a database column or table changes, update the related domain schema/type,
-application query, repository SQL, Route Handler behavior, and UI assumptions
-together.
+Current Household and Wedding product flows do not use these database files.
+If a future server-backed adapter is introduced, keep migrations append-only.
 
 ## Local Storage
 
-The Household Ledger and Household Calendar store ignored development data at
+The Household Ledger and Household Calendar store ignored local data at
 `apps/web/storage/local/household-ledger.json` and
 `apps/web/storage/local/household-calendar.json`. Their repository modules
 validate the complete file on read, serialize writes within the process, and
 replace files atomically.
 
+Wedding stores schedule and Budget Ledger data together at
+`apps/web/storage/local/wedding.json`; Budget Item contract binaries live under
+`apps/web/storage/local/wedding-contracts`. The shared Wedding repository
+validates the complete aggregate, serializes writes, and atomically replaces
+the JSON file.
+
 ## Common Change Paths
 
 ### Add a field to a wedding entity
 
-1. Add an append-only migration in `database/migrations`.
-2. Update the relevant `packages/validator/src/wedding/*` input contract and `packages/api/src/wedding/*/schema.ts` response model.
-3. Update the related `types.ts` or inferred types if needed.
-4. Update server SQL in `packages/repositories/src/wedding/*`.
-5. Update the application query and API route parsing/serialization if needed.
-6. Update client API and query helpers if the response shape changes.
-7. Update the page and form components.
+1. Update the relevant `packages/validator/src/wedding/*` input contract and `packages/api/src/wedding/*/schema.ts` response model.
+2. Update the related `types.ts` or inferred types if needed.
+3. Update the file-backed aggregate and domain repository in `packages/repositories/src/wedding/*`.
+4. Update the application query and API route parsing/serialization if needed.
+5. Update client API and query helpers if the response shape changes.
+6. Update the page and form components.
 
 ### Add a new shared UI component
 
