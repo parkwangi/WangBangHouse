@@ -18,7 +18,7 @@ afterEach(async () => {
 });
 
 describe('Wedding file repository', () => {
-  it('reads legacy files without creating settings or overwriting the original', async () => {
+  it('reads files without settings without overwriting the original', async () => {
     const filePath = await createTemporaryFilePath();
     const content = JSON.stringify({
       version: 1,
@@ -29,49 +29,76 @@ describe('Wedding file repository', () => {
     await writeFile(filePath, content);
     const repository = createWeddingFileRepository({ filePath });
     await expect(repository.read()).resolves.toMatchObject({
-      settings: { weddingDate: null, venue: null, targetBudget: null },
+      scheduleItems: [{ id: 'existing' }],
     });
     expect(await readFile(filePath, 'utf8')).toBe(content);
   });
 
-  it('persists settings across repository instances while preserving concurrent schedule writes', async () => {
+  it('ignores retired settings and preserves active data through the next write', async () => {
     const filePath = await createTemporaryFilePath();
-    const repository = createWeddingFileRepository({ filePath });
-    const settings = {
-      weddingDate: '2027-09-07',
-      venue: '예식장',
-      targetBudget: 30_000_000,
+    const budgetItem = {
+      id: 'budget-1',
+      title: '본식',
+      category: '예식장',
+      vendorName: '예식장',
+      contractedAmount: 1000000,
+      paidAmount: 100000,
+      remainingAmount: 900000,
+      contractedOn: null,
+      contractFileName: '계약서.pdf',
+      remainingDueOn: '2027-05-29',
+      contractId: 'contract-1',
+      memo: null,
+      createdAt: '2026-09-02T00:00:00.000Z',
+      updatedAt: '2026-09-02T00:00:00.000Z',
     };
-    await Promise.all([
-      repository.mutate((file) => {
-        file.settings = settings;
-      }),
-      repository.mutate((file) => {
-        file.scheduleItems.push(createScheduleItem('existing'));
-      }),
-    ]);
+    const contract = {
+      id: 'contract-1',
+      budgetItemId: 'budget-1',
+      storagePath: 'contract.pdf',
+      originalFileName: '계약서.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 100,
+      createdAt: '2026-09-02T00:00:00.000Z',
+    };
+    const content = JSON.stringify({
+      version: 1,
+      settings: {
+        weddingDate: '2027-09-07',
+        venue: '예식장',
+        targetBudget: 30000000,
+      },
+      scheduleItems: [createScheduleItem('existing')],
+      budgetItems: [budgetItem],
+      contracts: [contract],
+    });
+    await writeFile(filePath, content);
+    const repository = createWeddingFileRepository({ filePath });
+    const savedFile = await repository.read();
+    expect(savedFile).not.toHaveProperty('settings');
+    expect(await readFile(filePath, 'utf8')).toBe(content);
+    await repository.mutate((file) => {
+      file.scheduleItems.push(createScheduleItem('new'));
+    });
     const reopened = createWeddingFileRepository({ filePath });
-    await expect(reopened.read()).resolves.toMatchObject({
-      settings,
-      scheduleItems: [{ id: 'existing' }],
-    });
-    await reopened.mutate((file) => {
-      file.settings = { weddingDate: null, venue: null, targetBudget: null };
-    });
-    await expect(repository.read()).resolves.toMatchObject({
-      settings: { weddingDate: null, venue: null, targetBudget: null },
-      scheduleItems: [{ id: 'existing' }],
+    await expect(reopened.read()).resolves.toEqual({
+      version: 1,
+      scheduleItems: [
+        createScheduleItem('existing'),
+        createScheduleItem('new'),
+      ],
+      budgetItems: [budgetItem],
+      contracts: [contract],
     });
   });
 
-  it('rejects corrupt settings and preserves the file on a failed mutation', async () => {
+  it('preserves corrupt active data on a failed mutation', async () => {
     const filePath = await createTemporaryFilePath();
     const content = JSON.stringify({
       version: 1,
       scheduleItems: [],
-      budgetItems: [],
+      budgetItems: [{ id: 'invalid' }],
       contracts: [],
-      settings: { weddingDate: '2027-02-29', venue: null, targetBudget: -1 },
     });
     await writeFile(filePath, content);
     const repository = createWeddingFileRepository({ filePath });

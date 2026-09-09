@@ -6,16 +6,15 @@ import type {
   WeddingDashboardData,
 } from '@repo/api/wedding/dashboard/types';
 import { getDday } from '@repo/api/wedding/shared/date';
+import { WEDDING_DATE } from '@repo/constants/wedding';
 
 import { getBudgetItems, summarizeBudgetItems } from '../budget';
 import { getWeddingScheduleItems } from '../plan';
-import { getWeddingSettings } from '../settings';
 
 export async function getWeddingDashboardData(): Promise<WeddingDashboardData> {
-  const [budgetItems, scheduleItems, settings] = await Promise.all([
+  const [budgetItems, scheduleItems] = await Promise.all([
     getBudgetItems(),
     getWeddingScheduleItems(),
-    getWeddingSettings(),
   ]);
   const upcomingScheduleItems = scheduleItems
     .filter((item) => (getDday(item.scheduledDate) ?? -1) >= 0)
@@ -43,23 +42,14 @@ export async function getWeddingDashboardData(): Promise<WeddingDashboardData> {
   const summary = summarizeBudgetItems(budgetItems);
   return {
     ...summary,
-    settings,
-    weddingDday: getWeddingDday(settings.weddingDate),
-    budgetProgressPercent:
-      settings.targetBudget === null
-        ? null
-        : (summary.totalContractedAmount / settings.targetBudget) * 100,
-    budgetAvailableAmount:
-      settings.targetBudget === null
-        ? null
-        : settings.targetBudget - summary.totalContractedAmount,
+    weddingDate: WEDDING_DATE,
+    weddingDday: getWeddingDday(),
     upcomingScheduleItems,
     upcomingBalances,
   };
 }
 
-function getWeddingDday(date: string | null) {
-  if (date === null) return null;
+function getWeddingDday() {
   const today = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Seoul',
     year: 'numeric',
@@ -67,7 +57,8 @@ function getWeddingDday(date: string | null) {
     day: '2-digit',
   }).format(new Date());
   return Math.round(
-    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
+    (Date.parse(`${WEDDING_DATE}T00:00:00Z`) -
+      Date.parse(`${today}T00:00:00Z`)) /
       86_400_000,
   );
 }

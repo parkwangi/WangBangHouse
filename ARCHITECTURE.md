@@ -83,9 +83,12 @@ orchestrate persistence workflows directly.
 - Keep ignored local data under `apps/web/storage/local`. File-backed writes
   must use a temporary file and atomic replacement so an interrupted write does
   not destroy the last complete local data file.
-- Wedding uses one validated `wedding.json` aggregate for Wedding Settings, Wedding Schedule
+- Wedding uses one validated `wedding.json` aggregate for Wedding Schedule
   Items, Budget Items with paid and remaining amounts, and contract metadata. Contract
   binaries live beside it under `storage/local`.
+- The wedding date is fixed at `2027-05-29` in `@repo/constants/wedding`.
+  There is no target budget or editable Wedding Settings. Legacy file settings
+  are ignored on read and omitted on the next write.
 
 ## UI Rules
 

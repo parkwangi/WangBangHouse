@@ -11,7 +11,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ReceiptText,
-  Settings,
   WalletCards,
 } from 'lucide-react';
 
@@ -26,7 +25,6 @@ const menuItems = [
   { title: '일정', href: '/calendar', icon: CalendarDays },
   { title: 'Wedding', href: '/wedding', icon: Heart },
   { title: 'Archive', href: '/archive', icon: Archive },
-  { title: 'Settings', href: '/settings', icon: Settings },
 ];
 
 export function AppSidebar({

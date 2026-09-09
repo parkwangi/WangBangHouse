@@ -7,16 +7,11 @@ import { z } from 'zod';
 
 import type { BudgetItem } from '@repo/api/wedding/budget/types';
 import type { WeddingScheduleItem } from '@repo/api/wedding/plan/types';
-import type { WeddingSettings } from '@repo/api/wedding/settings/types';
 import {
   budgetItemSchema,
   weddingBudgetCategorySchema,
 } from '@repo/api/wedding/budget/schema';
 import { weddingScheduleItemSchema } from '@repo/api/wedding/plan/schema';
-import {
-  emptyWeddingSettings,
-  weddingSettingsSchema,
-} from '@repo/api/wedding/settings/schema';
 
 const budgetContractMetadataSchema = z.object({
   id: z.string(),
@@ -34,7 +29,6 @@ export type BudgetContractMetadata = z.infer<
 
 export interface WeddingFile {
   version: 1;
-  settings: WeddingSettings;
   scheduleItems: WeddingScheduleItem[];
   budgetItems: BudgetItem[];
   contracts: BudgetContractMetadata[];
@@ -46,7 +40,6 @@ interface WeddingFileRepositoryOptions {
 
 const emptyWeddingFile: WeddingFile = {
   version: 1,
-  settings: emptyWeddingSettings,
   scheduleItems: [],
   budgetItems: [],
   contracts: [],
@@ -110,9 +103,6 @@ async function readWeddingFile(filePath: string): Promise<WeddingFile> {
 
     return {
       version: 1,
-      settings: weddingSettingsSchema.parse(
-        value.settings === undefined ? emptyWeddingSettings : value.settings,
-      ),
       scheduleItems: weddingScheduleItemSchema
         .array()
         .parse(value.scheduleItems),

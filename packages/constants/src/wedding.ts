@@ -1,3 +1,5 @@
+export const WEDDING_DATE = '2027-05-29';
+
 export const BUDGET_CONTRACT_ALLOWED_EXTENSIONS = [
   '.pdf',
   '.jpg',

@@ -15,7 +15,7 @@ WangBangHouse is a private household platform. Its local-only areas are:
 
 Its Wedding area tracks preparation through:
 
-- Dashboard: summary view with D-day and budget progress.
+- Dashboard: summary view with D-day for 2027-05-29 and contracted/paid/remaining amounts.
 - Plan: calendar for dated wedding preparation schedule items.
 - Budget Ledger: vendor names, contracts, contracted and paid amounts, and remaining balances.
 

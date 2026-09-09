@@ -2,12 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getWeddingDashboardData } from './index';
 
-const { getBudgetItems, getWeddingScheduleItems, getWeddingSettings } =
-  vi.hoisted(() => ({
-    getBudgetItems: vi.fn(),
-    getWeddingScheduleItems: vi.fn(),
-    getWeddingSettings: vi.fn(),
-  }));
+const { getBudgetItems, getWeddingScheduleItems } = vi.hoisted(() => ({
+  getBudgetItems: vi.fn(),
+  getWeddingScheduleItems: vi.fn(),
+}));
 
 vi.mock('server-only', () => ({}));
 vi.mock('../budget', () => ({
@@ -19,15 +17,9 @@ vi.mock('../budget', () => ({
   }),
 }));
 vi.mock('../plan', () => ({ getWeddingScheduleItems }));
-vi.mock('../settings', () => ({ getWeddingSettings }));
 
 describe('getWeddingDashboardData', () => {
   beforeEach(() => {
-    getWeddingSettings.mockResolvedValue({
-      weddingDate: null,
-      venue: null,
-      targetBudget: null,
-    });
     getWeddingScheduleItems.mockResolvedValue([]);
     getBudgetItems.mockResolvedValue([
       {
@@ -47,44 +39,21 @@ describe('getWeddingDashboardData', () => {
     vi.useRealTimers();
   });
 
-  it('keeps unknown date and budget progress empty', async () => {
-    await expect(getWeddingDashboardData()).resolves.toMatchObject({
-      weddingDday: null,
-      budgetProgressPercent: null,
-      budgetAvailableAmount: null,
-    });
-  });
-
   it.each([
-    ['2026-09-07T14:59:59Z', 1],
-    ['2026-09-07T15:00:00Z', 0],
-    ['2026-09-08T15:00:00Z', -1],
-  ])('uses the Korean day boundary at %s', async (now, weddingDday) => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(now));
-    getWeddingSettings.mockResolvedValue({
-      weddingDate: '2026-09-08',
-      venue: '예식장',
-      targetBudget: 10_000_000,
-    });
-    await expect(getWeddingDashboardData()).resolves.toMatchObject({
-      weddingDday,
-      budgetProgressPercent: 90,
-      budgetAvailableAmount: 1_000_000,
-    });
-  });
-
-  it('shows over-budget amounts without clamping the actual percentage', async () => {
-    getWeddingSettings.mockResolvedValue({
-      weddingDate: null,
-      venue: null,
-      targetBudget: 6_000_000,
-    });
-    await expect(getWeddingDashboardData()).resolves.toMatchObject({
-      budgetProgressPercent: 150,
-      budgetAvailableAmount: -3_000_000,
-    });
-  });
+    ['2027-05-28T14:59:59Z', 1],
+    ['2027-05-28T15:00:00Z', 0],
+    ['2027-05-29T15:00:00Z', -1],
+  ])(
+    'uses the fixed wedding date and Korean day boundary at %s',
+    async (now, weddingDday) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(now));
+      await expect(getWeddingDashboardData()).resolves.toMatchObject({
+        weddingDate: '2027-05-29',
+        weddingDday,
+      });
+    },
+  );
 
   it('derives the financial summary from Budget Items', async () => {
     await expect(getWeddingDashboardData()).resolves.toMatchObject({

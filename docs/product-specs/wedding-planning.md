@@ -10,18 +10,8 @@ that household track its one wedding's preparation information in one place.
 - The application serves one household and one wedding.
 - Accounts, authentication, authorization, and multi-household support are out
   of scope.
-- Wedding-wide settings store the wedding date, venue, and target budget.
-
-### Wedding Settings
-
-`/settings` lets the household save its wedding date, venue, and target budget.
-Each value is optional and can be cleared by saving an empty field. A target
-budget, when set, is a positive whole-won amount. Settings share `wedding.json`
-with schedules and Budget Items; old files without settings remain readable.
-
-Save failures preserve the entered values and show a retryable message. If the
-stored file cannot be read, the page shows an error instead of an empty editable
-form that might overwrite existing data.
+- The wedding date is fixed at **2027-05-29**.
+- There is no target budget or editable Wedding Settings.
 
 The Wedding area's primary value is helping the household manage dated wedding
 preparation and financial obligations: what has already been paid, what remains
@@ -32,18 +22,19 @@ The first implementation is local-only. All Wedding metadata is kept in one
 ignored, validated JSON file, and uploaded contract binaries stay in local
 storage. No PostgreSQL setup is required.
 
+Legacy files with Wedding Settings remain readable. Retired settings are
+ignored and omitted on the next write; schedules, Budget Items, and contract
+metadata are preserved.
+
 ## Product Areas
 
 ### Dashboard
 
-The dashboard summarizes wedding preparation, including the wedding date,
-venue, and D-day based on the current calendar date in Asia/Seoul. The wedding
-day shows D-Day; past dates show D+N. Missing dates show a link to Settings.
-
-Budget progress compares total contracted amount with the target budget, not
-with the amount paid. Percentages above 100% and the amount over budget remain
-visible, while the visual bar stops at 100%. Without a target budget, no ratio
-is calculated. Contracted, paid, and remaining amounts are shown separately.
+The dashboard displays the fixed wedding date, 2027-05-29, and D-day based on
+the current calendar date in Asia/Seoul. The wedding day shows D-Day; later
+dates show D+N. No Settings link, venue placeholder, target budget, or budget
+progress comparison is displayed. Contracted, paid, and remaining amounts are
+shown separately.
 
 Wedding data pages render per request so local changes and D-day do not become
 stuck at build-time values.

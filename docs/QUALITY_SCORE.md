@@ -13,7 +13,8 @@ This file tracks agent-readable quality risks. Keep entries short and update the
 
 ## Improvement Queue
 
-- Wedding Budget and Settings contracts now have focused tests; extend coverage
+- Wedding Budget contracts, fixed-date D-day, and legacy-file compatibility have
+  focused tests; extend coverage
   to the remaining shared contracts and Wedding Plan/contract-file workflows.
 - Add browser-level smoke checks for key wedding routes.
 - Generate `docs/generated/db-schema.md` from migrations instead of maintaining it manually.

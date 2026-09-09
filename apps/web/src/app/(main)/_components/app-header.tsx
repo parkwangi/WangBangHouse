@@ -13,7 +13,6 @@ const routeLabels: Record<string, { section?: string; title: string }> = {
   '/wedding/plan': { section: 'Wedding', title: 'Plan' },
   '/wedding/budget': { section: 'Wedding', title: 'Budget' },
   '/archive': { title: 'Archive' },
-  '/settings': { title: 'Settings' },
 };
 
 export function AppHeader() {

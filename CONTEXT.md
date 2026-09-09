@@ -33,16 +33,15 @@ The area for organizing one wedding's preparation schedule and finances,
 especially dated preparation, money already paid, and remaining balances.
 _Avoid_: Wedding project, wedding workspace
 
-**Wedding Settings**:
-The one wedding's shared details, such as its date, venue, and target budget.
-_Avoid_: Wedding account, wedding workspace
+The wedding date is fixed at **2027-05-29**. Wedding has no target budget or
+editable Wedding Settings.
 
 **Wedding Schedule Item**:
 A calendar entry for wedding preparation on a specific date.
 _Avoid_: Wedding task, wedding project
 
 **Dashboard**:
-A summary view of wedding preparation, including budget progress and D-day information derived from dates.
+A summary view of wedding preparation, including contracted, paid, and remaining amounts and D-day for the fixed wedding date.
 _Avoid_: Project overview
 
 **Plan**:

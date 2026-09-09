@@ -12,8 +12,7 @@
     "./wedding/budget/contracts": "./src/wedding/budget/contracts.ts",
     "./wedding/file-repository": "./src/wedding/file-repository.ts",
     "./wedding/dashboard": "./src/wedding/dashboard/index.ts",
-    "./wedding/plan": "./src/wedding/plan/index.ts",
-    "./wedding/settings": "./src/wedding/settings/index.ts"
+    "./wedding/plan": "./src/wedding/plan/index.ts"
   },
   "scripts": {
     "format": "prettier --write .",
