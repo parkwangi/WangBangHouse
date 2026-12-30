@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Budget } from '@repo/api/household/budget';
 import { budgetFileSchema } from '@repo/api/household/budget';
 
-import { createSettingsFile } from '../settings/file';
+import { createSettingsFile } from './file';
 
 export function createBudgetRepository(filePath: string) {
   return createSettingsFile<Budget>(

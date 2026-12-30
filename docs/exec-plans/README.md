@@ -7,7 +7,7 @@ Execution plans are versioned working notes for tasks that are too large or ambi
 Create a plan under `docs/exec-plans/active` when a task:
 
 - Touches multiple feature areas.
-- Changes database schema or architecture boundaries.
+- Changes stored data formats or architecture boundaries.
 - Needs staged verification.
 - Is likely to span multiple agent runs.
 

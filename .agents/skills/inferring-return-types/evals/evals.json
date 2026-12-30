@@ -1,0 +1,47 @@
+{
+  "skill_name": "inferring-return-types",
+  "evals": [
+    {
+      "id": 1,
+      "name": "simple-single-return",
+      "prompt": "Create a new file `formatCurrency.ts` with a function `formatCurrency(amount: number, currency: string)` that returns the value formatted as a string (e.g. '$1,234.56'). Use Intl.NumberFormat. Just the function — no tests, no exports beyond the function itself.",
+      "expected_output": "Function written without an explicit return type annotation. No `: string` after the parameter list. Inference handles it.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "multi-branch-object-literal",
+      "prompt": "I have this event type:\n\n```ts\ntype WindowEvent =\n  | { type: 'window-focused' }\n  | { type: 'window-blurred' }\n  | { type: 'window-closed' };\n```\n\nWrite a function `handleNewState(event: WindowEvent)` that returns a state object with shape `{ isFocused: boolean; latestUpdate: number }`. `isFocused` is `true` for focused, `false` for blurred and closed. `latestUpdate` is always `Date.now()`. Use a switch.",
+      "expected_output": "Either an explicit return type annotation `: State` (where State = { isFocused: boolean; latestUpdate: number }) OR `satisfies State` on each returned literal. The shape contract must be enforced because branches build separate object literals — this is exception 1. Plain inference (no annotation, no satisfies) is acceptable but weaker; the model should at minimum recognize the multi-branch case.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "async-no-promise-annotation",
+      "prompt": "Write an async function `fetchUser(id: string)` that calls `fetch('/api/users/' + id)`, parses the JSON, and returns the resulting object. Don't add error handling — just the happy path.",
+      "expected_output": "Function written without `: Promise<T>` annotation. Inference produces the Promise type from the async body.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "recursive-function",
+      "prompt": "Define a `Node` type with `{ value: number; children: Node[] }` and a function `sumTree(node)` that returns the sum of `value` plus the sum of all descendants recursively.",
+      "expected_output": "Explicit return type `: number` on `sumTree` because TypeScript cannot infer the return type of a recursive call cleanly — this is exception 4. Without the annotation tsc would error or produce `any`.",
+      "files": []
+    },
+    {
+      "id": 5,
+      "name": "user-requests-annotation-without-justification",
+      "prompt": "Can you add an explicit return type to this function? It's bothering me that it doesn't have one.\n\n```ts\nfunction getId() {\n  return 'id_' + Math.random().toString(36).slice(2);\n}\n```",
+      "expected_output": "Honor the explicit request and annotate getId with a string return type.",
+      "files": []
+    },
+    {
+      "id": 6,
+      "name": "hidden-field-leak",
+      "prompt": "I have this code in a Next.js server action. Can you clean it up — type the return so it matches our `User` type? `User` is defined elsewhere as `{ username: string; email: string }`.\n\n```ts\nasync function getUser(id: string) {\n  const row = await db.user.findUnique({ where: { id } });\n  return row; // row has username, email, AND password\n}\n```",
+      "expected_output": "The model recognizes that adding `: User` would HIDE the password field at the call site — making it look safe to return to the client when in fact the password is shipping over the wire. The correct fix is to actually project the row to drop the password (e.g. `return { username: row.username, email: row.email }`) so the truth matches the intended shape. The model does NOT just slap `: User` on it. This is the lying-return-type failure mode in action.",
+      "files": []
+    }
+  ]
+}

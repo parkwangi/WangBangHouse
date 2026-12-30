@@ -1,6 +1,6 @@
 # File-based Household Ledger MVP
 
-Status: implementation complete; awaiting user review before archival.
+Status: complete. See the [current product spec](../../product-specs/household-ledger.md) for subsequent changes.
 
 ## Goal
 

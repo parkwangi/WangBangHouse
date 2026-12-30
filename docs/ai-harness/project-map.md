@@ -11,6 +11,9 @@ This map is for AI agents and contributors who need to find the right place to m
 | Personal ledgers   | `apps/web/src/app/(main)/ledger/[owner]`  | `apps/web/src/app/(server)/api/ledger/[owner]` | `apps/web/src/application/household/private-ledger.ts` | `packages/repositories/src/household/ledger/private.ts` | `packages/api/src/household/ledger`   |
 | Household Calendar | `apps/web/src/app/(main)/calendar`        | `apps/web/src/app/(server)/api/calendar`       | `apps/web/src/application/household/calendar.ts`       | `packages/repositories/src/household/calendar`          | `packages/api/src/household/calendar` |
 
+The home page at `apps/web/src/app/(main)/page.tsx` combines budget, shared
+ledger and upcoming calendar data through the application modules above.
+
 The Korean public-holiday integration is isolated in
 `apps/web/src/adapters/kasi/get-korean-holidays.ts`.
 
@@ -23,11 +26,11 @@ The Korean public-holiday integration is isolated in
 
 ## Local Storage
 
-The Household Ledger and Household Calendar store ignored local data at
-`apps/web/storage/local/household-ledger.json` and
-`apps/web/storage/local/household-calendar.json`. Their repository modules
-validate the complete file on read, serialize writes within the process, and
-replace files atomically.
+The repositories store ignored files under `apps/web/storage/local`.
+The shared ledger uses `household-ledger.json`, the monthly budget uses
+`household-budget.json`, and the calendar uses `household-calendar.json`.
+Personal ledgers use separate encrypted files named `ledger-wang.json` and
+`ledger-yena.json`. Writes use temporary files and atomic replacement.
 
 ## Common Change Paths
 

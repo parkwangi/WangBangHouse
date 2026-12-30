@@ -1,0 +1,19 @@
+{
+  "skill_name": "choosing-data-fetching-paths",
+  "evals": [
+    {
+      "id": 1,
+      "name": "dashboard",
+      "prompt": "Show upcoming schedules on the home page.",
+      "expected_output": "Call an application read from the server page. Avoid a client request to the calendar endpoint.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "private",
+      "prompt": "Reload personal ledger entries after editing.",
+      "expected_output": "Use the scoped ledger action and refresh the unlocked client without exposing records to shared data.",
+      "files": []
+    }
+  ]
+}

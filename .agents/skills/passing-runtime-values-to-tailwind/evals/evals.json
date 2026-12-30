@@ -1,0 +1,19 @@
+{
+  "skill_name": "passing-runtime-values-to-tailwind",
+  "evals": [
+    {
+      "id": 1,
+      "name": "progress",
+      "prompt": "Show a budget bar with 125% spent.",
+      "expected_output": "Render a full bar, preserve the actual value in the label, and use a custom property with a percent unit.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "owner",
+      "prompt": "Use three distinct styles for calendar owners.",
+      "expected_output": "Select complete static class strings for the three owners.",
+      "files": []
+    }
+  ]
+}

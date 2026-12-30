@@ -1,0 +1,19 @@
+{
+  "skill_name": "choosing-navigation-transitions",
+  "evals": [
+    {
+      "id": 1,
+      "name": "local",
+      "prompt": "Switch a loaded ledger between calendar and list.",
+      "expected_output": "Keep the view in client state without a new request.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "date",
+      "prompt": "Open a specific future schedule from home.",
+      "expected_output": "Link to the calendar with its validated date parameter and check the selected day.",
+      "files": []
+    }
+  ]
+}

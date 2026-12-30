@@ -1,16 +1,6 @@
 # File-based Household Calendar MVP
 
-Status: implementation complete; awaiting user review before archival.
-
-## Verification Result
-
-- Repository tests: 8 passed across 3 files.
-- Web tests: 12 passed across 4 files.
-- Typecheck, ESLint, and Oxlint passed.
-- Production build passed.
-- Manual read-only check: `/calendar` and `/api/calendar?month=2026-08`
-  returned HTTP 200 with the expected empty state and default categories.
-- The read-only checks did not create `household-calendar.json`.
+Status: complete. See the [current product spec](../../product-specs/household-calendar.md) for subsequent changes.
 
 ## Goal
 

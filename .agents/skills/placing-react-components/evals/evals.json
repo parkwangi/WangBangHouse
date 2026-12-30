@@ -1,0 +1,19 @@
+{
+  "skill_name": "placing-react-components",
+  "evals": [
+    {
+      "id": 1,
+      "name": "schedule",
+      "prompt": "Where should a schedule edit dialog live?",
+      "expected_output": "Keep one feature component in calendar/_components and reuse shared dialog primitives.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "primitive",
+      "prompt": "Create a generic accessible badge for multiple pages.",
+      "expected_output": "Check the existing badge in packages/ui first and reuse or extend it.",
+      "files": []
+    }
+  ]
+}
