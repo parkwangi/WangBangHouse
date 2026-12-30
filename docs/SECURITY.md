@@ -28,3 +28,23 @@ The Household Calendar can call the Korean public holiday API with `KASI_SPECIAL
 - Do not add dependencies that handle secrets, auth, or persistence without explaining why.
 - Do not weaken validation to make a task pass.
 - If a change affects input validation, persistence, or external API calls, mention the security impact in the handoff.
+
+## Personal ledgers
+
+This is a local, single-process application. Use a trusted machine and
+loopback access. Keep it off public networks. Shared data, settings and
+initial password setup have no identity check. The first setup creates the
+owner file exclusively. A missing file starts setup again. Only use HTTPS
+if configuring remote access, with separate service-level authentication.
+
+Each private file uses a per-file salt and scrypt-derived key. AES-256-GCM
+authenticates the owner identifier and contents, with a fresh IV on write.
+There is no recovery key. Never log request bodies, keys or bearer tokens.
+
+The private API accepts one in-memory session per owner. A new unlock
+replaces the previous token. Five failed attempts in five minutes block
+further attempts until the window clears. Idle sessions expire after five
+minutes. Restarting the process invalidates sessions and resets throttling.
+The client keeps its token in memory, and requests a lock on unmount.
+Never include private entries in the shared API, server-rendered pages,
+shared summaries or cached responses.

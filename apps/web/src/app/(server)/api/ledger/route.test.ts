@@ -92,7 +92,7 @@ describe('/api/ledger', () => {
       title: '장보기',
       amount: 50_000,
     });
-    expect(revalidatePath).toHaveBeenCalledWith('/ledger');
+    expect(revalidatePath).toHaveBeenCalledWith('/ledger/shared');
   });
 
   it('updates and deletes entries through their validated IDs', async () => {

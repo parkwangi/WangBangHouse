@@ -3,6 +3,8 @@ import ky from 'ky';
 
 import type {
   CreateLedgerEntryInput,
+  LedgerAccess,
+  PrivateOwner,
   UpdateLedgerEntryInput,
 } from '@repo/validator/household/ledger';
 import {
@@ -14,19 +16,27 @@ import {
 
 import type { ApiActionResult } from '../../common/action-result';
 import type { LedgerEntry } from './types';
-import { householdLedgerPageDataSchema } from './schema';
+import { householdLedgerPageDataSchema, ledgerSessionSchema } from './schema';
 
 export class HouseholdLedgerApi {
   private client: KyInstance;
 
-  constructor(options?: { client?: KyInstance }) {
+  private readonly url: string;
+  constructor(options?: { client?: KyInstance; owner?: PrivateOwner }) {
+    this.url = options?.owner ? `/api/ledger/${options.owner}` : '/api/ledger';
     this.client = options?.client ?? ky;
+  }
+
+  async access(input: LedgerAccess) {
+    const result = await this.client.patch(this.url, { json: input, retry: 0 });
+    if (input.action === 'lock' || input.action === 'touch') return null;
+    return ledgerSessionSchema.parse(await result.json());
   }
 
   async getPageData(month: string) {
     const parsedMonth = ledgerMonthSchema.parse(month);
     const result = await this.client
-      .get('/api/ledger', { searchParams: { month: parsedMonth } })
+      .get(this.url, { searchParams: { month: parsedMonth } })
       .json();
 
     return householdLedgerPageDataSchema.parse(result);
@@ -36,7 +46,7 @@ export class HouseholdLedgerApi {
     const payload = createLedgerEntrySchema.parse(input);
 
     return this.client
-      .post('/api/ledger', { json: payload })
+      .post(this.url, { json: payload })
       .json<ApiActionResult<LedgerEntry>>();
   }
 
@@ -44,7 +54,7 @@ export class HouseholdLedgerApi {
     const payload = updateLedgerEntrySchema.parse(input);
 
     return this.client
-      .put('/api/ledger', { json: payload })
+      .put(this.url, { json: payload })
       .json<ApiActionResult<LedgerEntry>>();
   }
 
@@ -52,7 +62,7 @@ export class HouseholdLedgerApi {
     const payload = deleteLedgerEntrySchema.parse({ id });
 
     return this.client
-      .delete('/api/ledger', { json: payload })
+      .delete(this.url, { json: payload })
       .json<ApiActionResult>();
   }
 }

@@ -29,3 +29,5 @@ export interface HouseholdLedgerPageData {
   summary: LedgerSummary;
   categoryOptions: LedgerCategoryOptions;
 }
+
+export type { PrivateOwner } from '@repo/validator/household/ledger';

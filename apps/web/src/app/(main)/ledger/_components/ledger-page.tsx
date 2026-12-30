@@ -2,9 +2,14 @@
 
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CalendarDays, ChevronLeft, ChevronRight, List } from 'lucide-react';
+import {
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  List,
+  Lock,
+} from 'lucide-react';
 
 import type {
   HouseholdLedgerPageData,
@@ -36,6 +41,9 @@ type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 interface HouseholdLedgerPageProps {
+  title?: string;
+  onLock?: () => void;
+  onMonth?: (month: string) => void;
   limit: number | null | undefined;
   data: HouseholdLedgerPageData;
   setupError: string | null;
@@ -43,10 +51,17 @@ interface HouseholdLedgerPageProps {
 
 export function HouseholdLedgerPage({
   data,
+  title = '공동 가계부',
+  onLock,
+  onMonth,
   limit,
   setupError,
 }: HouseholdLedgerPageProps) {
   const router = useRouter();
+  function showMonth(month: string) {
+    if (onMonth) onMonth(month);
+    else router.push(`/ledger/shared?month=${month}`);
+  }
   const [view, setView] = useState<LedgerView>('calendar');
   const [selectedDate, setSelectedDate] = useState(() =>
     getInitialSelectedDate(data),
@@ -63,19 +78,27 @@ export function HouseholdLedgerPage({
         <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
             <p className="text-muted-foreground text-sm">Household Ledger</p>
-            <h2 className="text-2xl font-semibold tracking-tight">
-              공동 가계부
-            </h2>
+            <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
             <p className="text-muted-foreground text-sm">
-              날짜별 수입과 지출을 달력에서 한눈에 확인합니다.
+              {onLock
+                ? '5분간 사용하지 않거나 페이지를 나가면 잠깁니다.'
+                : '날짜별 수입과 지출을 달력에서 한눈에 확인합니다.'}
             </p>
           </div>
-          <LedgerEntryDialog
-            key={selectedDate}
-            defaultOccurredOn={selectedDate}
-            categoryOptions={data.categoryOptions}
-            disabled={Boolean(setupError)}
-          />
+          <div className="flex items-center gap-2">
+            {onLock && (
+              <Button variant="outline" onClick={onLock}>
+                <Lock />
+                잠그기
+              </Button>
+            )}
+            <LedgerEntryDialog
+              key={selectedDate}
+              defaultOccurredOn={selectedDate}
+              categoryOptions={data.categoryOptions}
+              disabled={Boolean(setupError)}
+            />
+          </div>
         </section>
 
         {setupError ? (
@@ -89,24 +112,28 @@ export function HouseholdLedgerPage({
 
         <section className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Button asChild variant="outline" size="icon">
-              <Link
-                href={`/ledger?month=${getAdjacentMonth(data.month, -1)}`}
-                aria-label="이전 달"
-              >
-                <ChevronLeft aria-hidden="true" />
-              </Link>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="이전 달"
+              onClick={() => {
+                showMonth(getAdjacentMonth(data.month, -1));
+              }}
+            >
+              <ChevronLeft aria-hidden="true" />
             </Button>
             <h3 className="min-w-28 text-center text-lg font-semibold">
               {formatMonth(data.month)}
             </h3>
-            <Button asChild variant="outline" size="icon">
-              <Link
-                href={`/ledger?month=${getAdjacentMonth(data.month, 1)}`}
-                aria-label="다음 달"
-              >
-                <ChevronRight aria-hidden="true" />
-              </Link>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label="다음 달"
+              onClick={() => {
+                showMonth(getAdjacentMonth(data.month, 1));
+              }}
+            >
+              <ChevronRight aria-hidden="true" />
             </Button>
           </div>
           <ToggleGroup
@@ -130,7 +157,11 @@ export function HouseholdLedgerPage({
 
         <SummaryGrid summary={data.summary} />
         {!setupError && (
-          <BudgetUsage limit={limit} spent={data.summary.expenseAmount} />
+          <BudgetUsage
+            personal={Boolean(onLock)}
+            limit={limit}
+            spent={data.summary.expenseAmount}
+          />
         )}
 
         {view === 'calendar' ? (
@@ -149,7 +180,7 @@ export function HouseholdLedgerPage({
                   month={parseMonth(data.month)}
                   selected={parseDateKey(selectedDate)}
                   onMonthChange={(date) => {
-                    router.push(`/ledger?month=${formatMonthKey(date)}`);
+                    showMonth(formatMonthKey(date));
                   }}
                   onDayClick={(date) => {
                     const dateKey = formatDateKey(date);

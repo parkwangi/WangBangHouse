@@ -26,7 +26,7 @@ export async function PUT(request: Request) {
   try {
     const saved = await saveBudget(parsed.data);
     revalidatePath('/settings/budget');
-    revalidatePath('/ledger');
+    revalidatePath('/ledger/shared');
     return NextResponse.json(saved);
   } catch {
     return NextResponse.json(

@@ -59,3 +59,16 @@ currently selected calendar date.
 File-backed storage is for local use on one computer. It does not provide
 cross-device access, multi-process coordination, remote backup, or durable
 serverless deployment.
+
+## Ledger selection and privacy
+
+The shared ledger lives at `/ledger/shared`. Redirect `/ledger` bookmarks
+with a valid month to the same period. Preserve the original shared JSON.
+The shared limit is the sum of shared costs in the current budget.
+
+The two fixed personal routes, `/ledger/wang` and `/ledger/yena`, use
+the same calendar and entry editor. Map them to the first and second
+allowances respectively, even after a display name or color change.
+Keep entries, categories, totals and passwords isolated. Require a password
+of 8 to 128 characters on first setup and on unlock. Lock manually, after
+five idle minutes or when leaving the page. See [security](../SECURITY.md).

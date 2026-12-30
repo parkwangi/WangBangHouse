@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { Trash2 } from 'lucide-react';
 
 import type { LedgerEntry } from '@repo/api/household/ledger/types';
@@ -17,11 +16,11 @@ import {
 } from '@repo/ui/components/dialog';
 import { FieldError } from '@repo/ui/components/field';
 
-import { householdLedgerApi } from '~/api/client/ledger';
 import { getApiErrorMessage } from '~/api/error';
+import { useLedgerActions } from './ledger-actions';
 
 export function DeleteLedgerEntryDialog({ entry }: { entry: LedgerEntry }) {
-  const router = useRouter();
+  const { api: householdLedgerApi, refresh } = useLedgerActions();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
@@ -52,7 +51,7 @@ export function DeleteLedgerEntryDialog({ entry }: { entry: LedgerEntry }) {
       }
 
       setOpen(false);
-      router.refresh();
+      refresh();
     });
   }
 

@@ -52,3 +52,18 @@ export type CreateLedgerEntryFormInput = z.input<
 >;
 export type CreateLedgerEntryInput = z.infer<typeof createLedgerEntrySchema>;
 export type UpdateLedgerEntryInput = z.infer<typeof updateLedgerEntrySchema>;
+
+export const privateOwnerSchema = z.enum(['wang', 'yena']);
+export type PrivateOwner = z.infer<typeof privateOwnerSchema>;
+export const ledgerAccessSchema = z.discriminatedUnion('action', [
+  z.object({
+    action: z.enum(['setup', 'unlock']),
+    password: z
+      .string()
+      .min(8)
+      .max(128)
+      .refine((value) => value.trim().length >= 8),
+  }),
+  z.object({ action: z.enum(['lock', 'touch']) }),
+]);
+export type LedgerAccess = z.infer<typeof ledgerAccessSchema>;

@@ -24,7 +24,10 @@
 The general Household Ledger and Household Calendar live under
 `apps/web/src/app/(main)/ledger` and `apps/web/src/app/(main)/calendar`.
 
-Desktop and mobile navigation link to both pages and Settings at `/settings/budget`. The root redirects to `/ledger`.
+The root shows shared totals and quick links. Desktop navigation groups ledger and settings links under separate headings.
+Mobile navigation opens a bottom sheet for each group. Basic settings at
+`/settings/general` edit names and colors. The monthly budget lives at
+`/settings/budget`. Requests to `/settings` redirect to basic settings.
 
 ## Verification
 

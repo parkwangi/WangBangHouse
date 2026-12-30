@@ -26,7 +26,12 @@ interface LedgerFile {
   entries: LedgerEntry[];
 }
 
+export interface LedgerStorage {
+  read: () => Promise<string>;
+  write: (content: string) => Promise<void>;
+}
 interface FileLedgerRepositoryOptions {
+  storage?: LedgerStorage;
   filePath: string;
   now?: () => Date;
   createId?: () => string;
@@ -65,13 +70,14 @@ const defaultCategoryOptions: LedgerCategoryOptions = {
 
 export function createFileLedgerRepository({
   filePath,
+  storage,
   now = () => new Date(),
   createId = randomUUID,
 }: FileLedgerRepositoryOptions) {
   let writeQueue = Promise.resolve();
 
   async function getPageData(month: string): Promise<HouseholdLedgerPageData> {
-    const file = await readLedgerFile(filePath);
+    const file = await readLedgerFile(filePath, storage);
     const entries = file.entries
       .filter((entry) => entry.occurredOn.startsWith(`${month}-`))
       .sort(compareEntries);
@@ -134,9 +140,11 @@ export function createFileLedgerRepository({
 
   function mutate<T>(change: (file: LedgerFile) => T | Promise<T>) {
     const operation = writeQueue.then(async () => {
-      const file = await readLedgerFile(filePath);
+      const file = await readLedgerFile(filePath, storage);
       const result = await change(file);
-      await writeLedgerFile(filePath, file);
+      const content = `${JSON.stringify(file, null, 2)}\n`;
+      if (storage) await storage.write(content);
+      else await writeLedgerFile(filePath, content);
       return result;
     });
 
@@ -173,13 +181,16 @@ function mergeCategoryOptions(defaults: string[], entries: LedgerEntry[]) {
   return [...defaults, ...customCategories];
 }
 
-async function readLedgerFile(filePath: string): Promise<LedgerFile> {
+async function readLedgerFile(
+  filePath: string,
+  storage?: LedgerStorage,
+): Promise<LedgerFile> {
   let content: string;
 
   try {
-    content = await readFile(filePath, 'utf8');
+    content = storage ? await storage.read() : await readFile(filePath, 'utf8');
   } catch (error) {
-    if (isNodeError(error) && error.code === 'ENOENT') {
+    if (!storage && isNodeError(error) && error.code === 'ENOENT') {
       return structuredClone(emptyLedgerFile);
     }
     throw error;
@@ -206,18 +217,14 @@ async function readLedgerFile(filePath: string): Promise<LedgerFile> {
   }
 }
 
-async function writeLedgerFile(filePath: string, file: LedgerFile) {
+export async function writeLedgerFile(filePath: string, content: string) {
   const directory = path.dirname(filePath);
   const temporaryPath = `${filePath}.${randomUUID()}.tmp`;
 
   await mkdir(directory, { recursive: true });
 
   try {
-    await writeFile(
-      temporaryPath,
-      `${JSON.stringify(file, null, 2)}\n`,
-      'utf8',
-    );
+    await writeFile(temporaryPath, content, { mode: 0o600 });
     await rename(temporaryPath, filePath);
   } catch (error) {
     await unlink(temporaryPath).catch(() => undefined);

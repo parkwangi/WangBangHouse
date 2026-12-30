@@ -12,6 +12,7 @@ import { budgetSchema } from '@repo/validator/household/budget';
 
 import { householdBudgetApi } from '~/api/client/budget';
 import { budgetTotals, personalBalance, won } from '~/lib/budget';
+import { useHousehold } from '../../../_components/household';
 import { BudgetOverview, Forecast } from './budget-overview';
 
 type Item = Budget['items'][number];
@@ -71,6 +72,7 @@ function PersonalFields({
   budget: Budget;
   change: (patch: Partial<Budget>) => void;
 }) {
+  const { wang, yena } = useHousehold();
   const people = ['self', 'partner'] as const;
   const fields = [
     ['allowance', '생활비'],
@@ -93,8 +95,8 @@ function PersonalFields({
       </div>
       <div className="grid grid-cols-[auto_1fr_1fr] items-center gap-2 border-t pt-4 text-sm">
         <span />
-        <span className="text-center font-medium">본인</span>
-        <span className="text-center font-medium">예나</span>
+        <span className="text-center font-medium">{wang.name}</span>
+        <span className="text-center font-medium">{yena.name}</span>
         {fields.map(([key, label]) => (
           <div key={key} className="contents">
             <span className="text-muted-foreground text-xs sm:text-sm">
@@ -104,7 +106,7 @@ function PersonalFields({
               <Amount
                 key={person}
                 days={key === 'days'}
-                label={(person === 'self' ? '본인 ' : '예나 ') + label}
+                label={`${person === 'self' ? wang.name : yena.name} ${label}`}
                 value={budget[person][key]}
                 onChange={(value) => {
                   change({ [person]: { ...budget[person], [key]: value } });
@@ -145,6 +147,7 @@ function SharedItems({
   change: (items: Item[]) => void;
   total: number;
 }) {
+  const { wang, yena } = useHousehold();
   function patch(id: string, values: Partial<Item>) {
     change(
       items.map((item) => (item.id === id ? { ...item, ...values } : item)),
@@ -210,9 +213,9 @@ function SharedItems({
               {item.partnerAmount !== null && (
                 <div className="grid grid-cols-2 gap-2">
                   <div className="text-muted-foreground text-xs">
-                    본인
+                    {wang.name}
                     <Amount
-                      label={`${label} 본인 금액`}
+                      label={`${label} ${wang.name} 금액`}
                       value={item.amount}
                       onChange={(amount) => {
                         patch(item.id, { amount });
@@ -220,9 +223,9 @@ function SharedItems({
                     />
                   </div>
                   <div className="text-muted-foreground text-xs">
-                    예나
+                    {yena.name}
                     <Amount
-                      label={`${label} 예나 금액`}
+                      label={`${label} ${yena.name} 금액`}
                       value={item.partnerAmount}
                       onChange={(partnerAmount) => {
                         patch(item.id, { partnerAmount });
@@ -341,6 +344,7 @@ export function BudgetEditor({
   initial: Budget;
   configured: boolean;
 }) {
+  const { wang, yena } = useHousehold();
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [budget, setBudget] = useState(initial);
@@ -443,8 +447,8 @@ export function BudgetEditor({
             </p>
             <ol className="grid gap-3">
               {[
-                ['본인 생활비', budget.self.allowance],
-                ['예나 생활비', budget.partner.allowance],
+                [`${wang.name} 생활비`, budget.self.allowance],
+                [`${yena.name} 생활비`, budget.partner.allowance],
                 ['공동지출 확보', totals.shared],
                 ['저축통장', totals.savings],
                 ['투자계좌', totals.investment],

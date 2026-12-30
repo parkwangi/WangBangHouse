@@ -4,17 +4,13 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   CalendarDays,
+  House,
   PanelLeftClose,
   PanelLeftOpen,
-  ReceiptText,
-  Settings,
 } from 'lucide-react';
 
-const menuItems = [
-  { title: '가계부', href: '/ledger', icon: ReceiptText },
-  { title: '일정', href: '/calendar', icon: CalendarDays },
-  { title: '설정', href: '/settings/budget', icon: Settings },
-];
+import { LedgerLinks } from './ledger-links';
+import { SettingsLinks } from './settings-links';
 
 export function AppSidebar({
   collapsed,
@@ -44,14 +40,32 @@ export function AppSidebar({
       </div>
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto p-3">
-        {menuItems.map((item) => (
-          <SidebarLink
-            key={item.href}
-            item={item}
-            active={pathname === item.href}
-            collapsed={collapsed}
-          />
-        ))}
+        <SidebarLink
+          item={{ title: '홈', href: '/', icon: House }}
+          active={pathname === '/'}
+          collapsed={collapsed}
+        />
+        <div className="my-2 border-y py-2">
+          {!collapsed && (
+            <p className="text-muted-foreground px-3 py-2 text-xs font-semibold">
+              가계부
+            </p>
+          )}
+          <LedgerLinks collapsed={collapsed} />
+        </div>
+        <SidebarLink
+          item={{ title: '일정', href: '/calendar', icon: CalendarDays }}
+          active={pathname === '/calendar'}
+          collapsed={collapsed}
+        />
+        <div className="mt-2 border-t pt-2">
+          {!collapsed && (
+            <p className="text-muted-foreground px-3 py-2 text-xs font-semibold">
+              설정
+            </p>
+          )}
+          <SettingsLinks collapsed={collapsed} />
+        </div>
       </nav>
 
       <div className="border-border border-t p-3">

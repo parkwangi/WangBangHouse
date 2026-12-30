@@ -1,6 +1,6 @@
 # Household Home Dashboard MVP
 
-Status: scope defined for the next implementation; not implemented yet.
+Status: shared monthly totals, budget usage and shortcuts are live. The schedule sections below are planned.
 
 ## Purpose
 
@@ -30,8 +30,7 @@ The two lists do not duplicate today's items.
 
 - The current date and month use Asia/Seoul regardless of server time zone.
 - The seven-day range crosses month and year boundaries without dropping items.
-- When implemented, `/` will render this home instead of redirecting to
-  `/ledger`. The mobile Home entry will point to `/`.
+- Both desktop and mobile Home entries open `/`. Never show personal totals on this page.
 - Calendar links must select the intended date, not merely open its month.
   Add a validated date query parameter to the Calendar page if needed.
 - Pages refresh from saved data after returning from edits. Do not prerender

@@ -23,7 +23,14 @@ catalog. Use `pnpm check:types --filter=web`, `pnpm test --filter=web`,
 
 ## Local storage
 
-Open `/ledger` or `/calendar`. The server creates each file on first save.
+Open `/` for a shared summary. Use `/ledger/shared` for household entries.
+Set up `/ledger/wang` and `/ledger/yena` individually on a trusted device.
+The first person to open an unconfigured ledger can choose its password.
+Use unique passwords and keep them safe. There is no password recovery.
+Names, colors and allowances under `/settings` are shared.
+
+- `apps/web/storage/local/ledger-wang.json` and `ledger-yena.json` (encrypted)
+- `apps/web/storage/local/household-settings.json`
 
 - `apps/web/storage/local/household-budget.json` (Settings → Monthly budget)
 - `apps/web/storage/local/household-ledger.json`

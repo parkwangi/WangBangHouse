@@ -8,7 +8,7 @@ Keep this file short. It is a map to the repository's durable knowledge base, no
 
 WangBangHouse is a private household platform. Its local-only areas are:
 
-- Household Ledger: general household income and expense records.
+- Household Ledger: shared income and expenses plus two password-protected personal ledgers.
 - Household Budget: one shared plan under Settings for all ledger months.
 - Household Calendar: general household schedules.
 

@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Pencil, Plus } from 'lucide-react';
 import {
@@ -48,8 +47,8 @@ import {
 import { Textarea } from '@repo/ui/components/textarea';
 import { createLedgerEntrySchema } from '@repo/validator/household/ledger';
 
-import { householdLedgerApi } from '~/api/client/ledger';
 import { getApiErrorMessage } from '~/api/error';
+import { useLedgerActions } from './ledger-actions';
 
 interface LedgerEntryDialogProps {
   entry?: LedgerEntry;
@@ -68,7 +67,7 @@ export function LedgerEntryDialog({
   categoryOptions,
   disabled = false,
 }: LedgerEntryDialogProps) {
-  const router = useRouter();
+  const { api: householdLedgerApi, refresh } = useLedgerActions();
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formMessage, setFormMessage] = useState<string | null>(null);
@@ -121,7 +120,7 @@ export function LedgerEntryDialog({
 
       form.reset(getDefaultValues(undefined, defaultOccurredOn));
       setOpen(false);
-      router.refresh();
+      refresh();
     });
   }
 

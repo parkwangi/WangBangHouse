@@ -5,9 +5,11 @@ import { Card } from '@repo/ui/components/card';
 import { budgetUsage, won } from '~/lib/budget';
 
 export function BudgetUsage({
+  personal = false,
   limit,
   spent,
 }: {
+  personal?: boolean;
   limit: number | null | undefined;
   spent: number;
 }) {
@@ -23,7 +25,7 @@ export function BudgetUsage({
     return (
       <Card className="flex-row flex-wrap items-center justify-between gap-2 p-4 text-sm">
         {limit === null
-          ? '월예산을 설정하면 공동생활비가 얼마나 남았는지 볼 수 있어요.'
+          ? '월예산을 설정하면 생활비가 얼마나 남았는지 볼 수 있어요.'
           : '월예산을 불러오지 못했습니다.'}
         {link}
       </Card>
@@ -32,7 +34,9 @@ export function BudgetUsage({
   return (
     <Card className="gap-3 p-5 tabular-nums">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">공동생활비</h3>
+        <h3 className="font-semibold">
+          {personal ? '개인 생활비' : '공동생활비'}
+        </h3>
         {link}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">

@@ -19,3 +19,5 @@ export const {
   updateEntry: updateHouseholdLedgerEntry,
   deleteEntry: deleteHouseholdLedgerEntry,
 } = householdLedgerRepository;
+
+export { privateLedgerFile } from './private';

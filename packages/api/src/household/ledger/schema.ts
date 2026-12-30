@@ -32,3 +32,5 @@ export const householdLedgerPageDataSchema = z.object({
     expense: z.array(z.string()),
   }),
 });
+
+export const ledgerSessionSchema = z.object({ token: z.string().min(1) });

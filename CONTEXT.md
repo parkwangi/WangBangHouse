@@ -9,7 +9,11 @@ The single private space used by one family to manage shared information.
 _Avoid_: Tenant, organization, workspace
 
 **Household Ledger**:
-The household's chronological record of income and expenses.
+The household's shared chronological record of income and expenses.
+
+**Personal Ledger**
+One of the two separate password-protected records. The display name and color
+can change. The owner identifier, data and allowance mapping stay fixed.
 
 **Household Budget**
 The single plan for distributing monthly take-home income between personal allowances, shared costs, savings and investment. Its shared costs set the spending limit shown in every month of the Household Ledger.

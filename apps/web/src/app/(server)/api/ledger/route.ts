@@ -101,5 +101,5 @@ function serverError(error: unknown, fallbackMessage: string) {
 }
 
 function revalidateLedger() {
-  revalidatePath('/ledger');
+  revalidatePath('/ledger/shared');
 }
