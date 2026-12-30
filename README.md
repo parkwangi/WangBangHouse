@@ -25,6 +25,7 @@ catalog. Use `pnpm check:types --filter=web`, `pnpm test --filter=web`,
 
 Open `/ledger` or `/calendar`. The server creates each file on first save.
 
+- `apps/web/storage/local/household-budget.json` (Settings → Monthly budget)
 - `apps/web/storage/local/household-ledger.json`
 - `apps/web/storage/local/household-calendar.json`
 

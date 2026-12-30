@@ -4,10 +4,11 @@ This map is for AI agents and contributors who need to find the right place to m
 
 ## Feature Areas
 
-| Area               | UI                                 | Route handlers                           | Application module                               | Persistence                                    | Shared contract                       |
-| ------------------ | ---------------------------------- | ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------- |
-| Household Ledger   | `apps/web/src/app/(main)/ledger`   | `apps/web/src/app/(server)/api/ledger`   | `apps/web/src/application/household/ledger.ts`   | `packages/repositories/src/household/ledger`   | `packages/api/src/household/ledger`   |
-| Household Calendar | `apps/web/src/app/(main)/calendar` | `apps/web/src/app/(server)/api/calendar` | `apps/web/src/application/household/calendar.ts` | `packages/repositories/src/household/calendar` | `packages/api/src/household/calendar` |
+| Area               | UI                                        | Route handlers                           | Application module                               | Persistence                                    | Shared contract                       |
+| ------------------ | ----------------------------------------- | ---------------------------------------- | ------------------------------------------------ | ---------------------------------------------- | ------------------------------------- |
+| Household Budget   | `apps/web/src/app/(main)/settings/budget` | `apps/web/src/app/(server)/api/budget`   | `apps/web/src/application/household/budget.ts`   | `packages/repositories/src/household/budget`   | `packages/api/src/household/budget`   |
+| Household Ledger   | `apps/web/src/app/(main)/ledger`          | `apps/web/src/app/(server)/api/ledger`   | `apps/web/src/application/household/ledger.ts`   | `packages/repositories/src/household/ledger`   | `packages/api/src/household/ledger`   |
+| Household Calendar | `apps/web/src/app/(main)/calendar`        | `apps/web/src/app/(server)/api/calendar` | `apps/web/src/application/household/calendar.ts` | `packages/repositories/src/household/calendar` | `packages/api/src/household/calendar` |
 
 The Korean public-holiday integration is isolated in
 `apps/web/src/adapters/kasi/get-korean-holidays.ts`.

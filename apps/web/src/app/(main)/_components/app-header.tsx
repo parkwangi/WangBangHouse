@@ -7,6 +7,7 @@ import { House } from 'lucide-react';
 const routeLabels: Record<string, { section?: string; title: string }> = {
   '/': { title: 'Home' },
   '/ledger': { section: 'Household', title: '가계부' },
+  '/settings/budget': { section: '설정', title: '월예산' },
   '/calendar': { section: 'Household', title: '일정' },
 };
 

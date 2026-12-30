@@ -3,6 +3,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-budget-personal: oklch(0.62 0.14 255);
+  --color-budget-shared: oklch(0.63 0.12 178);
+  --color-budget-savings: oklch(0.77 0.14 78);
+  --color-budget-investment: oklch(0.62 0.16 300);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./household/budget": "./src/household/budget/index.ts",
     "./household/calendar": "./src/household/calendar/index.ts",
     "./household/calendar/file-repository": "./src/household/calendar/file-repository.ts",
     "./household/ledger": "./src/household/ledger/index.ts",

@@ -24,6 +24,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from '@repo/ui/components/toggle-group';
 import { cn } from '@repo/ui/lib/utils';
 
+import { BudgetUsage } from './budget-usage';
 import { LedgerEntryDialog } from './ledger-entry-dialog';
 import { LedgerEntryTable } from './ledger-entry-table';
 
@@ -35,12 +36,14 @@ type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 interface HouseholdLedgerPageProps {
+  limit: number | null | undefined;
   data: HouseholdLedgerPageData;
   setupError: string | null;
 }
 
 export function HouseholdLedgerPage({
   data,
+  limit,
   setupError,
 }: HouseholdLedgerPageProps) {
   const router = useRouter();
@@ -60,7 +63,9 @@ export function HouseholdLedgerPage({
         <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
             <p className="text-muted-foreground text-sm">Household Ledger</p>
-            <h2 className="text-2xl font-semibold tracking-tight">가계부</h2>
+            <h2 className="text-2xl font-semibold tracking-tight">
+              공동 가계부
+            </h2>
             <p className="text-muted-foreground text-sm">
               날짜별 수입과 지출을 달력에서 한눈에 확인합니다.
             </p>
@@ -124,6 +129,9 @@ export function HouseholdLedgerPage({
         </section>
 
         <SummaryGrid summary={data.summary} />
+        {!setupError && (
+          <BudgetUsage limit={limit} spent={data.summary.expenseAmount} />
+        )}
 
         {view === 'calendar' ? (
           <section className="flex flex-col gap-4">

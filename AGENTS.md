@@ -9,6 +9,7 @@ Keep this file short. It is a map to the repository's durable knowledge base, no
 WangBangHouse is a private household platform. Its local-only areas are:
 
 - Household Ledger: general household income and expense records.
+- Household Budget: one shared plan under Settings for all ledger months.
 - Household Calendar: general household schedules.
 
 - Product language: [CONTEXT.md](CONTEXT.md)
@@ -36,7 +37,7 @@ household interface in Korean. Never bypass Git hooks automatically.
 - `apps/web`: Next.js app, App Router, page UI, route handlers, application use cases, and server-only external adapters.
 - `packages/api`: domain response models and transport-facing interfaces.
 - `packages/validator`: shared Zod request, form, and boundary contracts.
-- `packages/repositories`: file-backed Household Ledger and Calendar persistence modules.
+- `packages/repositories`: file-backed Household Ledger, Budget and Calendar persistence modules.
 - `packages/env`: validated environment access.
 - `packages/ui`: shared shadcn/ui-style components and utilities.
 - `configs`: shared ESLint, Oxlint, Prettier, Tailwind, TypeScript and Vitest settings.

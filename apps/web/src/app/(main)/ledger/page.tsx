@@ -2,7 +2,9 @@ import type { HouseholdLedgerPageData } from '@repo/api/household/ledger/types';
 import { ledgerMonthSchema } from '@repo/validator/household/ledger';
 
 import { getApiErrorMessage } from '~/api/error';
+import { getBudget } from '~/application/household/budget';
 import { getLedgerPageData } from '~/application/household/ledger';
+import { sharedLimit } from '~/lib/budget';
 import { HouseholdLedgerPage } from './_components/ledger-page';
 
 export const dynamic = 'force-dynamic';
@@ -17,9 +19,14 @@ export default async function LedgerPage({ searchParams }: LedgerPageProps) {
     typeof requestedMonth === 'string' ? requestedMonth : undefined,
   );
   const month = parsedMonth.success ? parsedMonth.data : getCurrentMonth();
-  const result = await loadLedgerPageData(month);
+  const [result, limit] = await Promise.all([
+    loadLedgerPageData(month),
+    getBudget()
+      .then((budget) => (budget ? sharedLimit(budget) : null))
+      .catch(() => undefined),
+  ]);
 
-  return <HouseholdLedgerPage key={month} {...result} />;
+  return <HouseholdLedgerPage key={month} limit={limit} {...result} />;
 }
 
 async function loadLedgerPageData(month: string): Promise<{

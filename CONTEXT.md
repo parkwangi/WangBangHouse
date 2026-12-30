@@ -11,6 +11,9 @@ _Avoid_: Tenant, organization, workspace
 **Household Ledger**:
 The household's chronological record of income and expenses.
 
+**Household Budget**
+The single plan for distributing monthly take-home income between personal allowances, shared costs, savings and investment. Its shared costs set the spending limit shown in every month of the Household Ledger.
+
 **Ledger Entry**:
 One dated income or expense recorded in the Household Ledger. Its amount is
 always positive; its type determines whether it adds to or subtracts from the

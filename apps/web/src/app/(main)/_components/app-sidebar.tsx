@@ -7,11 +7,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ReceiptText,
+  Settings,
 } from 'lucide-react';
 
 const menuItems = [
   { title: '가계부', href: '/ledger', icon: ReceiptText },
   { title: '일정', href: '/calendar', icon: CalendarDays },
+  { title: '설정', href: '/settings/budget', icon: Settings },
 ];
 
 export function AppSidebar({
