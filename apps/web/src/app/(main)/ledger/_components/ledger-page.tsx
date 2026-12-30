@@ -41,7 +41,6 @@ type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 interface HouseholdLedgerPageProps {
-  title?: string;
   onLock?: () => void;
   onMonth?: (month: string) => void;
   limit: number | null | undefined;
@@ -51,7 +50,6 @@ interface HouseholdLedgerPageProps {
 
 export function HouseholdLedgerPage({
   data,
-  title = '공동 가계부',
   onLock,
   onMonth,
   limit,
@@ -75,32 +73,6 @@ export function HouseholdLedgerPage({
   return (
     <main className="p-4 md:p-6">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-sm">Household Ledger</p>
-            <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-            <p className="text-muted-foreground text-sm">
-              {onLock
-                ? '5분간 사용하지 않거나 페이지를 나가면 잠깁니다.'
-                : '날짜별 수입과 지출을 달력에서 한눈에 확인합니다.'}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {onLock && (
-              <Button variant="outline" onClick={onLock}>
-                <Lock />
-                잠그기
-              </Button>
-            )}
-            <LedgerEntryDialog
-              key={selectedDate}
-              defaultOccurredOn={selectedDate}
-              categoryOptions={data.categoryOptions}
-              disabled={Boolean(setupError)}
-            />
-          </div>
-        </section>
-
         {setupError ? (
           <Card>
             <CardHeader>
@@ -110,8 +82,8 @@ export function HouseholdLedgerPage({
           </Card>
         ) : null}
 
-        <section className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <section className="grid grid-cols-[1fr_auto] items-center gap-3 lg:flex lg:gap-4">
+          <div className="flex items-center gap-1 sm:gap-3">
             <Button
               variant="outline"
               size="icon"
@@ -122,9 +94,9 @@ export function HouseholdLedgerPage({
             >
               <ChevronLeft aria-hidden="true" />
             </Button>
-            <h3 className="min-w-28 text-center text-lg font-semibold">
+            <h2 className="min-w-0 text-center text-base font-semibold whitespace-nowrap sm:min-w-28 sm:text-lg">
               {formatMonth(data.month)}
-            </h3>
+            </h2>
             <Button
               variant="outline"
               size="icon"
@@ -136,23 +108,43 @@ export function HouseholdLedgerPage({
               <ChevronRight aria-hidden="true" />
             </Button>
           </div>
-          <ToggleGroup
-            type="single"
-            value={view}
-            onValueChange={(value) => {
-              if (value === 'calendar' || value === 'list') setView(value);
-            }}
-            aria-label="가계부 보기 방식"
-          >
-            <ToggleGroupItem value="calendar" variant="outline">
-              <CalendarDays aria-hidden="true" />
-              달력
-            </ToggleGroupItem>
-            <ToggleGroupItem value="list" variant="outline">
-              <List aria-hidden="true" />
-              목록
-            </ToggleGroupItem>
-          </ToggleGroup>
+          <div className="lg:order-last">
+            <LedgerEntryDialog
+              key={selectedDate}
+              defaultOccurredOn={selectedDate}
+              categoryOptions={data.categoryOptions}
+              disabled={Boolean(setupError)}
+            />
+          </div>
+          <div className="col-span-2 flex items-center justify-between gap-2 lg:ml-auto">
+            <ToggleGroup
+              type="single"
+              value={view}
+              onValueChange={(value) => {
+                if (value === 'calendar' || value === 'list') setView(value);
+              }}
+              aria-label="가계부 보기 방식"
+            >
+              <ToggleGroupItem value="calendar" variant="outline">
+                <CalendarDays aria-hidden="true" />
+                달력
+              </ToggleGroupItem>
+              <ToggleGroupItem value="list" variant="outline">
+                <List aria-hidden="true" />
+                목록
+              </ToggleGroupItem>
+            </ToggleGroup>
+            {onLock && (
+              <Button
+                variant="outline"
+                title="5분간 사용하지 않거나 페이지를 나가면 자동으로 잠깁니다."
+                onClick={onLock}
+              >
+                <Lock />
+                잠그기
+              </Button>
+            )}
+          </div>
         </section>
 
         <SummaryGrid summary={data.summary} />

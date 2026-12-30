@@ -12,8 +12,8 @@ _Avoid_: Tenant, organization, workspace
 The household's shared chronological record of income and expenses.
 
 **Personal Ledger**
-One of the two separate password-protected records. The display name and color
-can change. The owner identifier, data and allowance mapping stay fixed.
+One of the two separate password-protected records. Each owner has a fixed
+display name, color, identifier and allowance mapping.
 
 **Household Budget**
 The single plan for distributing monthly take-home income between personal allowances, shared costs, savings and investment. Its shared costs set the spending limit shown in every month of the Household Ledger.

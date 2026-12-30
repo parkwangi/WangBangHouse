@@ -33,7 +33,7 @@ async function loadCalendarPageData(month: string): Promise<{
     return { ...result, setupError: null };
   } catch (error) {
     return {
-      data: { month, items: [], categoryOptions: [] },
+      data: { month, items: [] },
       holidays: [],
       setupError: await getApiErrorMessage(
         error,

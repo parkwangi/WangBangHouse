@@ -1,17 +1,11 @@
-export interface HouseholdScheduleItem {
-  id: string;
-  scheduledOn: string;
-  startTime: string | null;
-  endTime: string | null;
-  category: string;
-  title: string;
-  memo: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
+import type { z } from 'zod';
 
-export interface HouseholdCalendarPageData {
-  month: string;
-  items: HouseholdScheduleItem[];
-  categoryOptions: string[];
-}
+import type {
+  householdCalendarPageDataSchema,
+  householdScheduleItemSchema,
+} from './schema';
+
+export type HouseholdScheduleItem = z.infer<typeof householdScheduleItemSchema>;
+export type HouseholdCalendarPageData = z.infer<
+  typeof householdCalendarPageDataSchema
+>;

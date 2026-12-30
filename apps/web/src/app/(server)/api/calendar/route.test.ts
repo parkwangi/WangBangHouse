@@ -23,7 +23,7 @@ const item = {
   scheduledOn: '2026-08-26',
   startTime: '10:00',
   endTime: null,
-  category: '약속',
+  owner: 'wang',
   title: '은행 방문',
   memo: null,
   createdAt: '2026-08-26T01:00:00.000Z',
@@ -39,7 +39,6 @@ describe('/api/calendar', () => {
     mocks.getCalendarPageData.mockResolvedValue({
       month: '2026-08',
       items: [item],
-      categoryOptions: ['약속'],
     });
   });
 
@@ -59,18 +58,26 @@ describe('/api/calendar', () => {
     expect(mocks.getCalendarPageData).not.toHaveBeenCalled();
   });
 
+  it('rejects unknown schedule owners', async () => {
+    const response = await POST(
+      jsonRequest('POST', { ...item, owner: 'unknown' }),
+    );
+    expect(response.status).toBe(400);
+    expect(mocks.createScheduleItem).not.toHaveBeenCalled();
+  });
+
   it('creates a validated schedule item', async () => {
     const response = await POST(
       jsonRequest('POST', {
         scheduledOn: '2026-08-26',
         startTime: '10:00',
-        category: '약속',
+        owner: 'wang',
         title: '은행 방문',
       }),
     );
     expect(response.status).toBe(200);
     expect(mocks.createScheduleItem).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '은행 방문' }),
+      expect.objectContaining({ title: '은행 방문', owner: 'wang' }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/calendar');
   });
@@ -80,7 +87,7 @@ describe('/api/calendar', () => {
       jsonRequest('PUT', {
         id: item.id,
         scheduledOn: '2026-08-26',
-        category: '약속',
+        owner: 'wang',
         title: '은행 방문 변경',
       }),
     );

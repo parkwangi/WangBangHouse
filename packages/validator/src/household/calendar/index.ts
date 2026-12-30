@@ -14,15 +14,13 @@ const optionalTimeSchema = z.preprocess(
     .optional(),
 );
 
+export const scheduleOwnerSchema = z.enum(['shared', 'wang', 'yena']);
+
 export const createHouseholdScheduleItemSchema = z.object({
   scheduledOn: z.iso.date({ error: '날짜를 확인해주세요.' }),
   startTime: optionalTimeSchema,
   endTime: optionalTimeSchema,
-  category: z
-    .string()
-    .trim()
-    .min(1, '카테고리를 입력해주세요.')
-    .max(40, '카테고리는 40자 이하로 입력해주세요.'),
+  owner: scheduleOwnerSchema,
   title: z
     .string()
     .trim()

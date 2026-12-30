@@ -14,7 +14,7 @@ interface ScheduleItemValues {
   scheduledOn: string;
   startTime?: string;
   endTime?: string;
-  category: string;
+  owner: HouseholdScheduleItem['owner'];
   title: string;
   memo?: string;
 }
@@ -31,17 +31,6 @@ interface FileCalendarRepositoryOptions {
 }
 
 const emptyCalendarFile: CalendarFile = { version: 1, items: [] };
-const defaultCategories = [
-  '가족',
-  '집안일',
-  '약속',
-  '병원',
-  '기념일',
-  '여행',
-  '업무',
-  '기타',
-];
-
 export function createFileCalendarRepository({
   filePath,
   now = () => new Date(),
@@ -60,7 +49,6 @@ export function createFileCalendarRepository({
     return {
       month,
       items,
-      categoryOptions: collectCategoryOptions(file.items),
     };
   }
 
@@ -123,14 +111,6 @@ export function createFileCalendarRepository({
   }
 
   return { getPageData, createItem, updateItem, deleteItem };
-}
-
-function collectCategoryOptions(items: HouseholdScheduleItem[]) {
-  const defaults = new Set(defaultCategories);
-  const customCategories = [...new Set(items.map((item) => item.category))]
-    .filter((category) => !defaults.has(category))
-    .sort((left, right) => left.localeCompare(right, 'ko-KR'));
-  return [...defaultCategories, ...customCategories];
 }
 
 async function readCalendarFile(filePath: string): Promise<CalendarFile> {

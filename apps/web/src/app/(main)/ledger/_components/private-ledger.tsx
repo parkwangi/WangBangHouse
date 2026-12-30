@@ -14,7 +14,7 @@ import { Card } from '@repo/ui/components/card';
 import { Input } from '@repo/ui/components/input';
 
 import { personalLedgerApi } from '~/api/client/ledger';
-import { useHousehold } from '../../_components/household';
+import { household } from '../../_components/household';
 import { LedgerActions } from './ledger-actions';
 import { HouseholdLedgerPage } from './ledger-page';
 
@@ -37,8 +37,7 @@ export function PrivateLedger({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const revision = useRef(0);
-  const person = useHousehold()[owner];
-  const title = `${person.name} 가계부`;
+  const person = household[owner];
 
   function lock(reason: string) {
     revision.current += 1;
@@ -154,7 +153,6 @@ export function PrivateLedger({
         <HouseholdLedgerPage
           key={data.month}
           data={data}
-          title={title}
           limit={limit}
           setupError={null}
           onMonth={load}
@@ -171,11 +169,10 @@ export function PrivateLedger({
           <div className="bg-muted flex size-12 items-center justify-center rounded-full">
             <LockKeyhole style={{ color: person.color }} className="size-5" />
           </div>
-          <h2 className="text-xl font-semibold">{title}</h2>
           <p className="text-muted-foreground text-sm">
             {setup
               ? '처음 사용할 비밀번호를 설정하세요. 비밀번호를 잊으면 기록을 복구할 수 없습니다.'
-              : '비밀번호를 입력해 개인 가계부를 열어주세요.'}
+              : '비밀번호를 입력해주세요. 5분간 사용하지 않거나 페이지를 나가면 잠깁니다.'}
           </p>
         </div>
         <form

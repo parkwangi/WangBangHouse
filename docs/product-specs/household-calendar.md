@@ -6,8 +6,10 @@ The Household Calendar records general family appointments and everyday plans.
 
 ## Schedule Item
 
-Each Schedule Item records a date, title, category, optional start and end time,
+Each Schedule Item records a date, title, owner, optional start and end time,
 and optional memo. The first MVP supports one date per item.
+Choosing 하루 종일 hides both time fields and saves the item without times.
+Timed entries require a start time in the form. The end time is optional.
 
 ## Monthly View
 
@@ -19,11 +21,12 @@ Saturdays are blue. Sundays and Korean public holidays are red, and available
 holiday names appear in their calendar cells. Holiday API failures do not block
 the locally stored schedule calendar.
 
-## Categories
+## Schedule owners
 
-The default options are 가족, 집안일, 약속, 병원, 기념일, 여행, 업무, and 기타.
-Users may enter another category, which becomes available across months after an
-item is saved with it.
+One calendar shows 완기 in blue, 예나 in yellow, and 공동 in pink. Ownership
+is a visual distinction. Both people can view all schedules. New items default
+to 공동. Legacy entries without an owner are read as 공동. The next calendar
+write omits obsolete category fields.
 
 ## Persistence Limits
 

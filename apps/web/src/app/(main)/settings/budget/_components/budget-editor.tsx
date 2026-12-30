@@ -12,7 +12,7 @@ import { budgetSchema } from '@repo/validator/household/budget';
 
 import { householdBudgetApi } from '~/api/client/budget';
 import { budgetTotals, personalBalance, won } from '~/lib/budget';
-import { useHousehold } from '../../../_components/household';
+import { household } from '../../../_components/household';
 import { BudgetOverview, Forecast } from './budget-overview';
 
 type Item = Budget['items'][number];
@@ -72,7 +72,7 @@ function PersonalFields({
   budget: Budget;
   change: (patch: Partial<Budget>) => void;
 }) {
-  const { wang, yena } = useHousehold();
+  const { wang, yena } = household;
   const people = ['self', 'partner'] as const;
   const fields = [
     ['allowance', '생활비'],
@@ -82,7 +82,7 @@ function PersonalFields({
   ] as const;
   return (
     <Card className="gap-4 p-5">
-      <h3 className="font-semibold">수입과 개인 생활비</h3>
+      <h2 className="font-semibold">수입과 개인 생활비</h2>
       <div className="grid grid-cols-2 items-center gap-2 text-sm">
         두 사람 실수령 합계
         <Amount
@@ -147,7 +147,7 @@ function SharedItems({
   change: (items: Item[]) => void;
   total: number;
 }) {
-  const { wang, yena } = useHousehold();
+  const { wang, yena } = household;
   function patch(id: string, values: Partial<Item>) {
     change(
       items.map((item) => (item.id === id ? { ...item, ...values } : item)),
@@ -164,7 +164,7 @@ function SharedItems({
   return (
     <Card className="gap-4 p-5">
       <div className="flex flex-wrap justify-between gap-2">
-        <h3 className="font-semibold">공동생활비 · 고정비</h3>
+        <h2 className="font-semibold">공동생활비 · 고정비</h2>
         <strong>{won(total)}</strong>
       </div>
       <p className="text-muted-foreground text-xs">
@@ -344,7 +344,7 @@ export function BudgetEditor({
   initial: Budget;
   configured: boolean;
 }) {
-  const { wang, yena } = useHousehold();
+  const { wang, yena } = household;
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [budget, setBudget] = useState(initial);
@@ -379,15 +379,6 @@ export function BudgetEditor({
   }
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-5 p-4 tabular-nums md:p-6">
-      <div>
-        <h2 className="text-2xl font-semibold tracking-tight">
-          우리 집 월예산
-        </h2>
-        <p className="text-muted-foreground mt-1 text-sm">
-          저장한 예산 하나로 모든 달의 공동 지출을 비교해요. 과거 내역에도 현재
-          기준이 표시됩니다.
-        </p>
-      </div>
       <BudgetOverview budget={budget} />
       <fieldset
         disabled={saving}
@@ -396,7 +387,7 @@ export function BudgetEditor({
         <div className="flex min-w-0 flex-col gap-5">
           <PersonalFields budget={budget} change={change} />
           <Card className="gap-4 p-5">
-            <h3 className="font-semibold">저축과 투자</h3>
+            <h2 className="font-semibold">저축과 투자</h2>
             <div className="bg-muted flex flex-wrap justify-between gap-2 rounded-lg p-3 text-sm">
               배분 가능 금액<strong>{won(totals.available)}</strong>
             </div>
@@ -441,7 +432,7 @@ export function BudgetEditor({
             </p>
           </Card>
           <Card className="gap-3 p-5 text-sm">
-            <h3 className="text-base font-semibold">월급 배분 순서</h3>
+            <h2 className="text-base font-semibold">월급 배분 순서</h2>
             <p className="text-muted-foreground">
               두 사람의 월급을 모임통장에 모은 뒤 배분해요.
             </p>

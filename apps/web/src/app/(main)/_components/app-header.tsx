@@ -4,19 +4,17 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { House } from 'lucide-react';
 
-import { useHousehold } from './household';
+import { household } from './household';
 
 const routeLabels: Record<string, { section?: string; title: string }> = {
   '/': { title: '홈' },
   '/ledger/shared': { section: '가계부', title: '공동 가계부' },
-  '/settings/general': { section: '설정', title: '기본 설정' },
   '/settings/budget': { section: '설정', title: '월예산' },
-  '/calendar': { section: 'Household', title: '일정' },
+  '/calendar': { title: '일정' },
 };
 
 export function AppHeader() {
   const pathname = usePathname();
-  const people = useHousehold();
   const owner =
     pathname === '/ledger/wang'
       ? 'wang'
@@ -24,7 +22,7 @@ export function AppHeader() {
         ? 'yena'
         : null;
   const current = owner
-    ? { section: '가계부', title: `${people[owner].name} 가계부` }
+    ? { section: '가계부', title: `${household[owner].name} 가계부` }
     : (routeLabels[pathname] ?? { title: 'Wang Bang' });
 
   return (

@@ -31,13 +31,13 @@ describe('file Household Calendar repository', () => {
     await repository.createItem({
       scheduledOn: '2026-08-28',
       startTime: '14:00',
-      category: '약속',
+      owner: 'wang',
       title: '친구 만나기',
     });
     await repository.createItem({
       scheduledOn: '2026-08-28',
       startTime: '09:00',
-      category: '병원',
+      owner: 'yena',
       title: '정기 검진',
     });
 
@@ -48,7 +48,47 @@ describe('file Household Calendar repository', () => {
       '정기 검진',
       '친구 만나기',
     ]);
-    expect(page.categoryOptions).toContain('약속');
+    expect(page.items.map((item) => item.owner)).toEqual(['yena', 'wang']);
+  });
+
+  it('loads older items as shared without rewriting the file on read', async () => {
+    const filePath = await createFilePath();
+    const legacy = JSON.stringify({
+      version: 1,
+      items: [
+        {
+          id: '00000000-0000-4000-8000-000000000001',
+          scheduledOn: '2026-08-28',
+          category: '약속',
+          title: '외식',
+          startTime: null,
+          endTime: null,
+          memo: '예약',
+          createdAt: '2026-08-26T01:00:00.000Z',
+          updatedAt: '2026-08-26T01:00:00.000Z',
+        },
+      ],
+    });
+    await writeFile(filePath, legacy);
+    const repository = createFileCalendarRepository({ filePath });
+    const page = await repository.getPageData('2026-08');
+    expect(page.items[0]).toMatchObject({
+      owner: 'shared',
+      title: '외식',
+      memo: '예약',
+    });
+    expect(page.items[0]).not.toHaveProperty('category');
+    expect(await readFile(filePath, 'utf8')).toBe(legacy);
+    await repository.createItem({
+      scheduledOn: '2026-08-29',
+      title: '산책',
+      owner: 'wang',
+    });
+    expect(await readFile(filePath, 'utf8')).not.toContain('"category"');
+    expect((await repository.getPageData('2026-08')).items[0]).toMatchObject({
+      owner: 'shared',
+      memo: '예약',
+    });
   });
 
   it('serializes writes and supports update and delete', async () => {
@@ -62,26 +102,30 @@ describe('file Household Calendar repository', () => {
     const [first, second] = await Promise.all([
       repository.createItem({
         scheduledOn: '2026-08-01',
-        category: '가족',
+        owner: 'shared',
         title: '외식',
       }),
       repository.createItem({
         scheduledOn: '2026-08-02',
-        category: '집안일',
+        owner: 'shared',
         title: '청소',
       }),
     ]);
     await repository.updateItem({
       id: second.id,
       scheduledOn: second.scheduledOn,
-      category: second.category,
+      owner: 'wang',
       title: '대청소',
     });
     await repository.deleteItem(first.id);
 
     const page = await repository.getPageData('2026-08');
     expect(page.items).toHaveLength(1);
-    expect(page.items[0]).toMatchObject({ title: '대청소', memo: null });
+    expect(page.items[0]).toMatchObject({
+      title: '대청소',
+      owner: 'wang',
+      memo: null,
+    });
   });
 
   it('reports corrupt storage without replacing it', async () => {

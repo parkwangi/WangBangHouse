@@ -23,6 +23,7 @@ import { cn } from '@repo/ui/lib/utils';
 
 import { DeleteScheduleItemDialog } from './delete-schedule-item-dialog';
 import { ScheduleItemDialog } from './schedule-item-dialog';
+import { ownerOrder, scheduleOwners } from './schedule-owners';
 
 const weekdayLabels = ['일', '월', '화', '수', '목', '금', '토'];
 type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -52,22 +53,6 @@ export function HouseholdCalendarPage({
   return (
     <main className="p-4 md:p-6">
       <div className="mx-auto flex max-w-7xl flex-col gap-6">
-        <section className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-sm">Household Calendar</p>
-            <h2 className="text-2xl font-semibold tracking-tight">일정</h2>
-            <p className="text-muted-foreground text-sm">
-              가족의 약속과 생활 일정을 날짜별로 관리합니다.
-            </p>
-          </div>
-          <ScheduleItemDialog
-            key={selectedDate}
-            defaultScheduledOn={selectedDate}
-            categoryOptions={data.categoryOptions}
-            disabled={Boolean(setupError)}
-          />
-        </section>
-
         {setupError ? (
           <Card>
             <CardHeader>
@@ -77,26 +62,50 @@ export function HouseholdCalendarPage({
           </Card>
         ) : null}
 
-        <section className="flex items-center justify-center gap-3">
-          <Button asChild variant="outline" size="icon">
-            <Link
-              href={`/calendar?month=${getAdjacentMonth(data.month, -1)}`}
-              aria-label="이전 달"
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Link>
-          </Button>
-          <h3 className="min-w-28 text-center text-lg font-semibold">
-            {formatMonth(data.month)}
-          </h3>
-          <Button asChild variant="outline" size="icon">
-            <Link
-              href={`/calendar?month=${getAdjacentMonth(data.month, 1)}`}
-              aria-label="다음 달"
-            >
-              <ChevronRight aria-hidden="true" />
-            </Link>
-          </Button>
+        <section className="grid grid-cols-[1fr_auto] items-center gap-3 lg:flex lg:gap-4">
+          <div className="flex items-center gap-1 sm:gap-3">
+            <Button asChild variant="outline" size="icon">
+              <Link
+                href={`/calendar?month=${getAdjacentMonth(data.month, -1)}`}
+                aria-label="이전 달"
+              >
+                <ChevronLeft aria-hidden="true" />
+              </Link>
+            </Button>
+            <h2 className="min-w-0 text-center text-base font-semibold whitespace-nowrap sm:min-w-28 sm:text-lg">
+              {formatMonth(data.month)}
+            </h2>
+            <Button asChild variant="outline" size="icon">
+              <Link
+                href={`/calendar?month=${getAdjacentMonth(data.month, 1)}`}
+                aria-label="다음 달"
+              >
+                <ChevronRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+          <div className="lg:order-last">
+            <ScheduleItemDialog
+              key={selectedDate}
+              defaultScheduledOn={selectedDate}
+              disabled={Boolean(setupError)}
+            />
+          </div>
+          <div className="col-span-2 flex items-center justify-between gap-2 lg:ml-auto">
+            <p className="text-muted-foreground text-sm">
+              {ownerOrder.map((owner) => (
+                <span
+                  key={owner}
+                  className={cn(
+                    'mr-1 inline-block rounded-md px-2 py-1 text-xs font-medium',
+                    scheduleOwners[owner].style,
+                  )}
+                >
+                  {scheduleOwners[owner].label}
+                </span>
+              ))}
+            </p>
+          </div>
         </section>
 
         <section className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -154,11 +163,7 @@ export function HouseholdCalendarPage({
               />
             </CardContent>
           </Card>
-          <SelectedDateCard
-            date={selectedDate}
-            items={selectedItems}
-            categoryOptions={data.categoryOptions}
-          />
+          <SelectedDateCard date={selectedDate} items={selectedItems} />
         </section>
       </div>
     </main>
@@ -208,8 +213,14 @@ function ScheduleCalendarDayButton({
           {items.slice(0, 2).map((item) => (
             <span
               key={item.id}
-              className="bg-primary/10 text-foreground block w-full truncate rounded-sm px-1 py-0.5 text-[10px] font-medium sm:text-xs"
+              className={cn(
+                'block w-full truncate rounded-sm px-1 py-0.5 text-[10px] font-medium sm:text-xs',
+                scheduleOwners[item.owner].style,
+              )}
             >
+              <span className="sr-only">
+                {scheduleOwners[item.owner].label}{' '}
+              </span>
               {item.startTime ? `${item.startTime} ` : ''}
               {item.title}
             </span>
@@ -228,11 +239,9 @@ function ScheduleCalendarDayButton({
 function SelectedDateCard({
   date,
   items,
-  categoryOptions,
 }: {
   date: string;
   items: HouseholdScheduleItem[];
-  categoryOptions: string[];
 }) {
   return (
     <Card className="self-start" data-slot="schedule-selected-date">
@@ -258,7 +267,12 @@ function SelectedDateCard({
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="mb-1 flex items-center gap-2">
-                    <Badge variant="secondary">{item.category}</Badge>
+                    <Badge
+                      variant="secondary"
+                      className={scheduleOwners[item.owner].style}
+                    >
+                      {scheduleOwners[item.owner].label}
+                    </Badge>
                     {item.startTime ? (
                       <span className="text-muted-foreground text-xs tabular-nums">
                         {formatTimeRange(item)}
@@ -278,11 +292,7 @@ function SelectedDateCard({
                 </div>
               </div>
               <div className="flex justify-end">
-                <ScheduleItemDialog
-                  item={item}
-                  defaultScheduledOn={date}
-                  categoryOptions={categoryOptions}
-                />
+                <ScheduleItemDialog item={item} defaultScheduledOn={date} />
                 <DeleteScheduleItemDialog item={item} />
               </div>
             </div>

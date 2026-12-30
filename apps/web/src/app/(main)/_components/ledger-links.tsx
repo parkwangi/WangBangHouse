@@ -6,7 +6,8 @@ import { Lock, Users } from 'lucide-react';
 
 import { cn } from '@repo/ui/lib/utils';
 
-import { useHousehold } from './household';
+import { household } from './household';
+import { LedgerAvatar } from './ledger-avatar';
 
 export function LedgerLinks({
   collapsed = false,
@@ -16,12 +17,11 @@ export function LedgerLinks({
   onSelect?: () => void;
 }) {
   const pathname = usePathname();
-  const settings = useHousehold();
   return (
     <div className="flex flex-col gap-1">
       {(['shared', 'wang', 'yena'] as const).map((owner) => {
         const href = `/ledger/${owner}`;
-        const person = owner === 'shared' ? null : settings[owner];
+        const person = owner === 'shared' ? null : household[owner];
         const title = person ? `${person.name} 가계부` : '공동 가계부';
         return (
           <Link
@@ -38,13 +38,10 @@ export function LedgerLinks({
               pathname === href && 'bg-accent text-accent-foreground',
             )}
           >
-            {person ? (
-              <span
-                className="size-3.5 shrink-0 rounded-full border"
-                style={{ backgroundColor: person.color }}
-              />
+            {owner === 'shared' ? (
+              <Users className="size-4 shrink-0" aria-hidden="true" />
             ) : (
-              <Users className="size-4 shrink-0" />
+              <LedgerAvatar owner={owner} />
             )}
             {!collapsed && (
               <>

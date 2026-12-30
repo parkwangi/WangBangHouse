@@ -1,13 +1,19 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   CalendarDays,
+  ChevronDown,
   House,
   PanelLeftClose,
   PanelLeftOpen,
+  ReceiptText,
+  Settings,
 } from 'lucide-react';
+
+import { cn } from '@repo/ui/lib/utils';
 
 import { LedgerLinks } from './ledger-links';
 import { SettingsLinks } from './settings-links';
@@ -45,27 +51,29 @@ export function AppSidebar({
           active={pathname === '/'}
           collapsed={collapsed}
         />
-        <div className="my-2 border-y py-2">
-          {!collapsed && (
-            <p className="text-muted-foreground px-3 py-2 text-xs font-semibold">
-              가계부
-            </p>
-          )}
+        <SidebarGroup
+          id="sidebar-ledger"
+          title="가계부"
+          icon={ReceiptText}
+          active={pathname.startsWith('/ledger/')}
+          collapsed={collapsed}
+        >
           <LedgerLinks collapsed={collapsed} />
-        </div>
+        </SidebarGroup>
         <SidebarLink
           item={{ title: '일정', href: '/calendar', icon: CalendarDays }}
           active={pathname === '/calendar'}
           collapsed={collapsed}
         />
-        <div className="mt-2 border-t pt-2">
-          {!collapsed && (
-            <p className="text-muted-foreground px-3 py-2 text-xs font-semibold">
-              설정
-            </p>
-          )}
+        <SidebarGroup
+          id="sidebar-settings"
+          title="설정"
+          icon={Settings}
+          active={pathname.startsWith('/settings/')}
+          collapsed={collapsed}
+        >
           <SettingsLinks collapsed={collapsed} />
-        </div>
+        </SidebarGroup>
       </nav>
 
       <div className="border-border border-t p-3">
@@ -88,6 +96,60 @@ export function AppSidebar({
         </button>
       </div>
     </aside>
+  );
+}
+
+function SidebarGroup({
+  id,
+  title,
+  icon: Icon,
+  active,
+  collapsed,
+  children,
+}: {
+  id: string;
+  title: string;
+  icon: React.ElementType;
+  active: boolean;
+  collapsed: boolean;
+  children: React.ReactNode;
+}) {
+  const [expanded, setExpanded] = useState(true);
+
+  return (
+    <div>
+      {!collapsed && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={id}
+          className={cn(
+            'text-muted-foreground hover:bg-accent hover:text-accent-foreground flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm font-medium transition-colors',
+            active && !expanded && 'bg-accent text-accent-foreground',
+          )}
+          onClick={() => {
+            setExpanded((open) => !open);
+          }}
+        >
+          <Icon className="size-4" aria-hidden="true" />
+          {title}
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'ml-auto size-4 motion-safe:transition-transform',
+              !expanded && '-rotate-90',
+            )}
+          />
+        </button>
+      )}
+      <div
+        id={id}
+        hidden={!collapsed && !expanded}
+        className={cn(!collapsed && 'mt-1 ml-5 border-l pl-2')}
+      >
+        {children}
+      </div>
+    </div>
   );
 }
 

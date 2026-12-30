@@ -2,14 +2,11 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Settings, Wallet } from 'lucide-react';
+import { Wallet } from 'lucide-react';
 
 import { cn } from '@repo/ui/lib/utils';
 
-const items = [
-  { title: '기본 설정', href: '/settings/general', icon: Settings },
-  { title: '월예산', href: '/settings/budget', icon: Wallet },
-];
+const items = [{ title: '월예산', href: '/settings/budget', icon: Wallet }];
 
 export function SettingsLinks({
   collapsed = false,

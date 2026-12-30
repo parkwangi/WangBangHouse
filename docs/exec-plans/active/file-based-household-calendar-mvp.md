@@ -23,8 +23,8 @@ schedule items.
 In scope:
 
 - `/calendar` monthly calendar and selected-day schedule list.
-- Schedule date, optional start/end time, category, title, and optional memo.
-- Common category options plus categories learned from saved schedule items.
+- Schedule date, optional start/end time, owner, title, and optional memo.
+- Replace categories with shared, Wang and Yena labels. Test legacy reads and owner edits.
 - JSON persistence under ignored local storage with atomic replacement.
 - Shared validator and API contracts, Route Handler, application module, and
   focused tests.

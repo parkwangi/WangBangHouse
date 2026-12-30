@@ -80,13 +80,14 @@ export function LedgerEntryDialog({
     defaultValues: getDefaultValues(entry, defaultOccurredOn),
   });
   const editing = Boolean(entry);
+  const entryType = useWatch({ control: form.control, name: 'type' });
 
   function changeOpen(nextOpen: boolean) {
     if (isPending) return;
     setOpen(nextOpen);
     setFormMessage(null);
 
-    if (!nextOpen) {
+    if (nextOpen) {
       form.reset(getDefaultValues(entry, defaultOccurredOn));
     }
   }
@@ -118,7 +119,6 @@ export function LedgerEntryDialog({
         return;
       }
 
-      form.reset(getDefaultValues(undefined, defaultOccurredOn));
       setOpen(false);
       refresh();
     });
@@ -164,7 +164,12 @@ export function LedgerEntryDialog({
                   disabled={isPending}
                 />
                 <CategoryField
-                  categoryOptions={categoryOptions}
+                  key={entryType}
+                  options={
+                    entryType === 'income'
+                      ? categoryOptions.income
+                      : categoryOptions.expense
+                  }
                   disabled={isPending}
                 />
               </div>
@@ -218,17 +223,14 @@ export function LedgerEntryDialog({
 }
 
 function CategoryField({
-  categoryOptions,
+  options,
   disabled,
 }: {
-  categoryOptions: LedgerCategoryOptions;
+  options: string[];
   disabled: boolean;
 }) {
   const { control } = useFormContext<CreateLedgerEntryFormInput>();
   const { field, fieldState } = useController({ control, name: 'category' });
-  const type = useWatch({ control, name: 'type' });
-  const options =
-    type === 'income' ? categoryOptions.income : categoryOptions.expense;
   const value = typeof field.value === 'string' ? field.value : '';
   const [customMode, setCustomMode] = useState(
     () => value.length > 0 && !options.includes(value),
@@ -290,26 +292,36 @@ function CategoryField({
 }
 
 function EntryTypeField({ disabled }: { disabled: boolean }) {
-  const { control } = useFormContext<CreateLedgerEntryFormInput>();
-  const { field, fieldState } = useController({ control, name: 'type' });
-  const value = field.value === 'income' ? 'income' : 'expense';
+  const { register, setValue, clearErrors } =
+    useFormContext<CreateLedgerEntryFormInput>();
+  const typeField = register('type', {
+    onChange: () => {
+      setValue('category', '', { shouldDirty: true });
+      clearErrors('category');
+    },
+  });
 
   return (
-    <Field data-invalid={fieldState.invalid} data-disabled={disabled}>
-      <FieldLabel>구분</FieldLabel>
-      <Select value={value} onValueChange={field.onChange} disabled={disabled}>
-        <SelectTrigger className="w-full" aria-invalid={fieldState.invalid}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            <SelectItem value="expense">지출</SelectItem>
-            <SelectItem value="income">수입</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      <FieldError errors={[fieldState.error]} />
-    </Field>
+    <fieldset disabled={disabled} className="min-w-0">
+      <legend className="mb-2 text-sm font-medium">구분</legend>
+      <div className="bg-muted grid grid-cols-2 gap-1 rounded-lg p-1">
+        {(['expense', 'income'] as const).map((type) => (
+          <label key={type} className="cursor-pointer">
+            <input
+              type="radio"
+              className="peer sr-only"
+              {...typeField}
+              value={type}
+            />
+            <span
+              className={`text-muted-foreground peer-checked:bg-background flex h-9 items-center justify-center rounded-md text-sm font-medium peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${type === 'expense' ? 'peer-checked:text-negative' : 'peer-checked:text-positive'}`}
+            >
+              {type === 'expense' ? '지출' : '수입'}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 

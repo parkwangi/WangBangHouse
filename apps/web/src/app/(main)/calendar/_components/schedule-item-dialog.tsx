@@ -33,38 +33,29 @@ import {
   FieldLabel,
 } from '@repo/ui/components/field';
 import { Input } from '@repo/ui/components/input';
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@repo/ui/components/select';
 import { Textarea } from '@repo/ui/components/textarea';
 import { createHouseholdScheduleItemSchema } from '@repo/validator/household/calendar';
 
 import { householdCalendarApi } from '~/api/client/calendar';
 import { getApiErrorMessage } from '~/api/error';
+import { ownerOrder, scheduleOwners } from './schedule-owners';
 
-const customCategoryValue = '__custom_category__';
 type TextFieldName = 'scheduledOn' | 'startTime' | 'endTime' | 'title';
 
 interface ScheduleItemDialogProps {
   item?: HouseholdScheduleItem;
   defaultScheduledOn: string;
-  categoryOptions: string[];
   disabled?: boolean;
 }
 
 export function ScheduleItemDialog({
   item,
   defaultScheduledOn,
-  categoryOptions,
   disabled = false,
 }: ScheduleItemDialogProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [allDay, setAllDay] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [formMessage, setFormMessage] = useState<string | null>(null);
   const form = useForm<
@@ -81,15 +72,21 @@ export function ScheduleItemDialog({
     if (isPending) return;
     setOpen(nextOpen);
     setFormMessage(null);
-    if (!nextOpen) form.reset(getDefaultValues(item, defaultScheduledOn));
+    if (nextOpen) {
+      setAllDay(Boolean(item && !item.startTime && !item.endTime));
+      form.reset(getDefaultValues(item, defaultScheduledOn));
+    }
   }
 
   function onSubmit(input: CreateHouseholdScheduleItemInput) {
     setFormMessage(null);
     startTransition(async () => {
+      const values = allDay
+        ? { ...input, startTime: undefined, endTime: undefined }
+        : input;
       const request = item
-        ? householdCalendarApi.updateItem({ id: item.id, ...input })
-        : householdCalendarApi.createItem(input);
+        ? householdCalendarApi.updateItem({ id: item.id, ...values })
+        : householdCalendarApi.createItem(values);
       const result = await request.catch(async (error: unknown) => ({
         ok: false as const,
         message: await getApiErrorMessage(
@@ -108,7 +105,6 @@ export function ScheduleItemDialog({
         );
         return;
       }
-      form.reset(getDefaultValues(undefined, defaultScheduledOn));
       setOpen(false);
       router.refresh();
     });
@@ -149,7 +145,7 @@ export function ScheduleItemDialog({
                   type="date"
                   disabled={isPending}
                 />
-                <CategoryField options={categoryOptions} disabled={isPending} />
+                <OwnerField disabled={isPending} />
               </div>
               <ScheduleTextField
                 name="title"
@@ -157,20 +153,35 @@ export function ScheduleItemDialog({
                 placeholder="예: 은행 방문"
                 disabled={isPending}
               />
-              <div className="grid gap-5 sm:grid-cols-2">
-                <ScheduleTextField
-                  name="startTime"
-                  label="시작 시간"
-                  type="time"
+              <label className="flex w-fit cursor-pointer items-center gap-2 text-sm font-medium">
+                <input
+                  type="checkbox"
+                  className="accent-primary size-4"
+                  checked={allDay}
                   disabled={isPending}
+                  onChange={(event) => {
+                    setAllDay(event.target.checked);
+                  }}
                 />
-                <ScheduleTextField
-                  name="endTime"
-                  label="종료 시간"
-                  type="time"
-                  disabled={isPending}
-                />
-              </div>
+                하루 종일
+              </label>
+              {!allDay && (
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <ScheduleTextField
+                    name="startTime"
+                    label="시작 시간"
+                    type="time"
+                    required
+                    disabled={isPending}
+                  />
+                  <ScheduleTextField
+                    name="endTime"
+                    label="종료 시간"
+                    type="time"
+                    disabled={isPending}
+                  />
+                </div>
+              )}
               <MemoField disabled={isPending} />
             </FieldGroup>
             {formMessage ? <FieldError>{formMessage}</FieldError> : null}
@@ -196,69 +207,29 @@ export function ScheduleItemDialog({
   );
 }
 
-function CategoryField({
-  options,
-  disabled,
-}: {
-  options: string[];
-  disabled: boolean;
-}) {
-  const { control } = useFormContext<CreateHouseholdScheduleItemFormInput>();
-  const { field, fieldState } = useController({ control, name: 'category' });
-  const value = typeof field.value === 'string' ? field.value : '';
-  const [customMode, setCustomMode] = useState(
-    () => value.length > 0 && !options.includes(value),
-  );
-  const showCustomInput =
-    customMode || (value.length > 0 && !options.includes(value));
-  function selectCategory(nextValue: string) {
-    if (nextValue === customCategoryValue) {
-      setCustomMode(true);
-      field.onChange('');
-      return;
-    }
-    setCustomMode(false);
-    field.onChange(nextValue);
-  }
+function OwnerField({ disabled }: { disabled: boolean }) {
+  const { register } = useFormContext<CreateHouseholdScheduleItemFormInput>();
   return (
-    <Field data-invalid={fieldState.invalid} data-disabled={disabled}>
-      <FieldLabel htmlFor="schedule-category">카테고리</FieldLabel>
-      <Select
-        value={showCustomInput ? customCategoryValue : value}
-        onValueChange={selectCategory}
-        disabled={disabled}
-      >
-        <SelectTrigger
-          id="schedule-category"
-          className="w-full"
-          aria-invalid={fieldState.invalid}
-        >
-          <SelectValue placeholder="카테고리 선택" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectGroup>
-            {options.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-            <SelectItem value={customCategoryValue}>
-              새 카테고리 입력…
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-      {showCustomInput ? (
-        <Input
-          {...field}
-          value={value}
-          placeholder="새 카테고리 이름"
-          disabled={disabled}
-          aria-invalid={fieldState.invalid}
-        />
-      ) : null}
-      <FieldError errors={[fieldState.error]} />
-    </Field>
+    <fieldset disabled={disabled} className="min-w-0">
+      <legend className="mb-2 text-sm font-medium">일정 구분</legend>
+      <div className="grid grid-cols-3 gap-1">
+        {ownerOrder.map((owner) => (
+          <label key={owner} className="cursor-pointer">
+            <input
+              type="radio"
+              className="peer sr-only"
+              {...register('owner')}
+              value={owner}
+            />
+            <span
+              className={`flex h-9 items-center justify-center rounded-md text-sm font-medium peer-checked:ring-2 peer-checked:ring-inset peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 ${scheduleOwners[owner].style}`}
+            >
+              {scheduleOwners[owner].label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -320,7 +291,7 @@ function getDefaultValues(
     scheduledOn: item?.scheduledOn ?? defaultScheduledOn,
     startTime: item?.startTime ?? '',
     endTime: item?.endTime ?? '',
-    category: item?.category ?? '',
+    owner: item?.owner ?? 'shared',
     title: item?.title ?? '',
     memo: item?.memo ?? '',
   };

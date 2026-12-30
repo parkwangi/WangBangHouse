@@ -79,7 +79,7 @@ export function Forecast({
 }) {
   return (
     <Card className="min-w-0 gap-4 p-5">
-      <h3 className="font-semibold">예상 저축·투자 금액</h3>
+      <h2 className="font-semibold">예상 저축·투자 금액</h2>
       <div className="overflow-x-auto">
         <table className="w-full text-right text-sm whitespace-nowrap">
           <thead className="text-muted-foreground">
