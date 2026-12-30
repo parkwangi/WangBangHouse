@@ -1,9 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Keep the repository's contributor instructions under version control.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   transpilePackages: [
     '@repo/api',
-    '@repo/constants',
     '@repo/env',
     '@repo/repositories',
     '@repo/ui',

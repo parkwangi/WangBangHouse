@@ -3,10 +3,12 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { useMemo } from 'react';
 import {
+  sortFn_alphanumeric as alphanumeric,
+  sortFn_basic as basic,
   createSortedRowModel,
   rowSortingFeature,
-  sortFns,
   tableFeatures,
+  sortFn_text as text,
   useTable,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
@@ -40,7 +42,11 @@ import { LedgerEntryDialog } from './ledger-entry-dialog';
 const ledgerTableFeatures = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
-  sortFns,
+  sortFns: {
+    alphanumeric,
+    basic,
+    text,
+  },
 });
 
 type LedgerColumnDef = ColumnDef<typeof ledgerTableFeatures, LedgerEntry>;

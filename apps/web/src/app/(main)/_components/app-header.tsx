@@ -2,17 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Heart } from 'lucide-react';
+import { House } from 'lucide-react';
 
 const routeLabels: Record<string, { section?: string; title: string }> = {
   '/': { title: 'Home' },
   '/ledger': { section: 'Household', title: '가계부' },
   '/calendar': { section: 'Household', title: '일정' },
-  '/wedding': { title: 'Wedding' },
-  '/wedding/dashboard': { section: 'Wedding', title: 'Dashboard' },
-  '/wedding/plan': { section: 'Wedding', title: 'Plan' },
-  '/wedding/budget': { section: 'Wedding', title: 'Budget' },
-  '/archive': { title: 'Archive' },
 };
 
 export function AppHeader() {
@@ -27,7 +22,7 @@ export function AppHeader() {
           className="bg-primary text-primary-foreground flex size-9 shrink-0 items-center justify-center rounded-md md:hidden"
           aria-label="가계부"
         >
-          <Heart className="size-4" aria-hidden="true" />
+          <House className="size-4" aria-hidden="true" />
         </Link>
         <div className="min-w-0">
           {current.section ? (

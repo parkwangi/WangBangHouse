@@ -10,14 +10,13 @@
 
 - Validate incoming route handler payloads with schemas from `packages/validator`.
 - Avoid trusting browser-provided values for server-side decisions.
-- Keep database access in `packages/repositories`.
 - Keep local Household Ledger and Household Calendar persistence server-only and
   under the ignored `apps/web/storage/local` directory. Do not serve the JSON
   files directly.
 
 ## External APIs
 
-The wedding plan feature can call the Korean public holiday API with `KASI_SPECIAL_DAY_SERVICE_KEY`.
+The Household Calendar can call the Korean public holiday API with `KASI_SPECIAL_DAY_SERVICE_KEY`.
 
 - Read the key from environment variables.
 - Access it only from the server-only KASI adapter in `apps/web/src/adapters`.

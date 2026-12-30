@@ -3,7 +3,6 @@
 ## Purpose
 
 The Household Calendar records general family appointments and everyday plans.
-It is separate from the Wedding Plan, which only tracks wedding preparation.
 
 ## Schedule Item
 
@@ -29,5 +28,4 @@ item is saved with it.
 ## Persistence Limits
 
 The local JSON adapter is intended for one computer. Repetition, reminders,
-notifications, multi-day ranges, attendees, external calendar synchronization,
-and PostgreSQL are outside the first MVP.
+notifications, multi-day ranges, attendees, and external calendar synchronization are outside the first MVP.

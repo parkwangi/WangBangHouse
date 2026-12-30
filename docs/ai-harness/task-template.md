@@ -46,19 +46,12 @@ Manual check:
 ## Good Prompt Shape
 
 ```md
-Add a paid amount field to the Budget Ledger.
+Show the monthly balance on the Household Ledger.
 
-Read `AGENTS.md`, `CONTEXT.md`, and `docs/ai-harness/project-map.md` first.
+Acceptance criteria
 
-Acceptance:
+- Subtract expenses from income for the selected month.
+- Show zero for an empty month.
 
-- The ledger can store contracted amount and paid amount separately.
-- Remaining amount is derived without changing existing budget terminology.
-- Existing budget rows still render after migration and seed.
-
-Verification:
-
-- Run `pnpm typecheck`
-- Run `pnpm test`
-- Run the app and check `/wedding/budget`
+Run `pnpm typecheck` and `pnpm test`, then check `/ledger`.
 ```

@@ -5,31 +5,30 @@
   "type": "module",
   "exports": {
     "./household/calendar": "./src/household/calendar/index.ts",
-    "./household/ledger": "./src/household/ledger/index.ts",
-    "./wedding/budget": "./src/wedding/budget/index.ts",
-    "./wedding/plan": "./src/wedding/plan/index.ts"
+    "./household/ledger": "./src/household/ledger/index.ts"
   },
   "scripts": {
-    "format": "prettier --write .",
+    "check:types": "tsc --noEmit",
+    "format": "prettier --write . --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
     "lint": "CI=true eslint --flag unstable_native_nodejs_ts_config",
     "lint:fix": "CI=true eslint --fix --flag unstable_native_nodejs_ts_config",
     "lint:ox": "oxlint --deny-warnings",
     "lint:ox:fix": "oxlint --fix",
-    "test": "vitest --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "zod": "^4.4.3"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "latest",
+    "@repo/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
-    "vitest": "^4.1.9"
+    "vitest": "catalog:"
   }
 }

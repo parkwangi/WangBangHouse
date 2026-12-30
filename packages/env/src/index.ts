@@ -7,16 +7,7 @@ function read(name: string, schema: z.ZodType<string>, fallback?: string) {
 }
 
 export const env = {
-  get databaseUrl() {
-    return read('DATABASE_URL', requiredString);
-  },
   get kasiSpecialDayServiceKey() {
     return read('KASI_SPECIAL_DAY_SERVICE_KEY', requiredString);
-  },
-  get nodeEnv() {
-    return z
-      .enum(['development', 'production', 'test'])
-      .default('development')
-      .parse(process.env.NODE_ENV);
   },
 };

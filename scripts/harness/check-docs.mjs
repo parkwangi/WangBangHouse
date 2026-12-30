@@ -17,12 +17,12 @@ const requiredFiles = [
   'docs/design-docs/index.md',
   'docs/design-docs/core-beliefs.md',
   'docs/product-specs/index.md',
-  'docs/product-specs/wedding-planning.md',
+  'docs/product-specs/household-ledger.md',
+  'docs/product-specs/household-calendar.md',
   'docs/exec-plans/README.md',
   'docs/exec-plans/active/README.md',
   'docs/exec-plans/completed/README.md',
   'docs/exec-plans/tech-debt-tracker.md',
-  'docs/generated/db-schema.md',
 ];
 
 const errors = [];

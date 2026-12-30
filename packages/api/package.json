@@ -10,42 +10,32 @@
     "./household/calendar/types": "./src/household/calendar/types.ts",
     "./household/ledger": "./src/household/ledger/index.ts",
     "./household/ledger/schema": "./src/household/ledger/schema.ts",
-    "./household/ledger/types": "./src/household/ledger/types.ts",
-    "./wedding/shared/date": "./src/wedding/shared/date/index.ts",
-    "./wedding/budget": "./src/wedding/budget/index.ts",
-    "./wedding/budget/schema": "./src/wedding/budget/schema.ts",
-    "./wedding/budget/types": "./src/wedding/budget/types.ts",
-    "./wedding/dashboard": "./src/wedding/dashboard/index.ts",
-    "./wedding/dashboard/schema": "./src/wedding/dashboard/schema.ts",
-    "./wedding/dashboard/types": "./src/wedding/dashboard/types.ts",
-    "./wedding/plan": "./src/wedding/plan/index.ts",
-    "./wedding/plan/schema": "./src/wedding/plan/schema.ts",
-    "./wedding/plan/types": "./src/wedding/plan/types.ts"
+    "./household/ledger/types": "./src/household/ledger/types.ts"
   },
   "scripts": {
-    "format": "prettier --write .",
+    "check:types": "tsc --noEmit",
+    "format": "prettier --write . --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
     "lint": "CI=true eslint --flag unstable_native_nodejs_ts_config",
     "lint:fix": "CI=true eslint --fix --flag unstable_native_nodejs_ts_config",
     "lint:ox": "oxlint --deny-warnings",
     "lint:ox:fix": "oxlint --fix",
-    "test": "vitest --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@repo/validator": "workspace:*",
-    "dayjs": "^1.11.21",
-    "ky": "^2.0.2",
-    "zod": "^4.4.3"
+    "ky": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "latest",
+    "@repo/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
-    "vitest": "^4.1.9"
+    "vitest": "catalog:"
   }
 }

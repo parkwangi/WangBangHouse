@@ -2,20 +2,46 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "env": ["DATABASE_URL", "KASI_SPECIAL_DAY_SERVICE_KEY", "NODE_ENV"],
-      "outputs": [".next/**", "!.next/cache/**"]
+      "dependsOn": ["^build", "transit"],
+      "env": ["KASI_SPECIAL_DAY_SERVICE_KEY", "NODE_ENV"],
+      "outputs": [".next/**", "!.next/cache/**"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"]
     },
     "lint": {
-      "dependsOn": ["^lint"],
-      "env": ["DATABASE_URL", "KASI_SPECIAL_DAY_SERVICE_KEY", "NODE_ENV"]
-    },
-    "typecheck": {
-      "dependsOn": ["^typecheck"]
+      "dependsOn": ["transit"]
     },
     "dev": {
+      "persistent": true,
       "cache": false,
-      "persistent": true
+      "passThroughEnv": ["KASI_SPECIAL_DAY_SERVICE_KEY", "PORT", "NODE_ENV"]
+    },
+    "transit": {
+      "dependsOn": ["^transit"]
+    },
+    "check:types": {
+      "dependsOn": ["transit"]
+    },
+    "test": {
+      "dependsOn": ["transit"],
+      "env": ["CI"]
+    },
+    "lint:ox": {
+      "dependsOn": ["transit"]
+    },
+    "lint:fix": {
+      "cache": false
+    },
+    "lint:ox:fix": {
+      "cache": false
+    },
+    "format": {
+      "cache": false
+    },
+    "start": {
+      "persistent": true,
+      "cache": false,
+      "passThroughEnv": ["KASI_SPECIAL_DAY_SERVICE_KEY", "PORT", "NODE_ENV"]
     }
-  }
+  },
+  "agentGuidance": false
 }

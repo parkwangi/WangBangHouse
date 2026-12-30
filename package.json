@@ -3,31 +3,48 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "pnpm --filter web build",
-    "db:migrate": "node scripts/db/migrate.mjs",
-    "db:seed": "node scripts/db/seed-dev.mjs",
-    "db:setup": "pnpm db:migrate && pnpm db:seed",
-    "dev": "pnpm --filter web dev",
+    "build": "turbo build",
+    "check:types": "turbo check:types",
+    "dev": "turbo dev",
+    "dev:web": "turbo dev --filter=web",
     "docs:check": "node scripts/harness/check-docs.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "harness:check": "pnpm verify",
-    "lint": "pnpm -r lint && pnpm -r --if-present lint:ox",
-    "lint:fix": "pnpm -r --if-present lint:fix && pnpm -r --if-present lint:ox:fix",
-    "start": "pnpm --filter web start",
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
+    "lint": "turbo lint lint:ox --continue",
+    "lint:fix": "turbo lint:fix lint:ox:fix --continue",
+    "prepare": "husky",
+    "start": "turbo start",
+    "test": "turbo test",
+    "test:ci": "turbo test --concurrency=2",
+    "typecheck": "turbo check:types",
     "verify": "pnpm docs:check && pnpm lint && pnpm typecheck && pnpm test",
     "verify:build": "pnpm build"
   },
+  "lint-staged": {
+    "**/*": "prettier --ignore-unknown --write"
+  },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@repo/prettier-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "pg": "^8.22.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.1",
     "prettier": "catalog:",
-    "turbo": "latest",
+    "turbo": "^2.11.18",
     "typescript": "catalog:",
-    "vitest": "^4.1.9"
+    "vitest": "catalog:"
   },
-  "packageManager": "pnpm@10.28.1"
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": "^26.15.1"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.15.1",
+      "onFail": "warn"
+    }
+  }
 }

@@ -12,6 +12,7 @@
 - Prefer existing components from `@repo/ui/components/*`.
 - Keep reusable primitives in `packages/ui`.
 - Keep feature-specific components near the route that owns them.
+- Define semantic colors in `configs/tailwind/theme.css`.
 - Use semantic Tailwind tokens and existing component variants.
 - Avoid raw color utilities when a semantic token or component variant exists.
 - Use `gap-*` for spacing in flex/grid layouts.
@@ -23,23 +24,14 @@
 The general Household Ledger and Household Calendar live under
 `apps/web/src/app/(main)/ledger` and `apps/web/src/app/(main)/calendar`.
 
-Wedding feature pages live under `apps/web/src/app/(main)/wedding`.
-
-- `dashboard`: summary and D-day information.
-- `plan`: dated wedding preparation schedule items.
-- `budget`: Budget Ledger with inline vendor and contract details.
-- `vendors` and `documents`: legacy URLs that redirect to the Budget Ledger.
-
-The Dashboard displays the fixed wedding date, 2027-05-29, and its D-day.
-There is no Settings page or target-budget comparison. Wedding data pages
-render per request.
+Desktop and mobile navigation link to both pages. The root redirects to `/ledger`.
 
 ## Verification
 
 For UI changes, run:
 
 - `pnpm --filter web lint`
-- `pnpm --filter web typecheck`
+- `pnpm check:types --filter=web`
 - `pnpm --filter web test`
 
 When behavior or layout changes materially, run `pnpm dev` and manually check the affected route.

@@ -1,49 +1,33 @@
 # WangBangHouse
 
-Wedding Planning MVP for WangBangHouse.
+Private household ledger and calendar.
 
 ## Development
 
+Use Node.js 26.15.1 and pnpm 12.31.0.
+
 ```bash
-pnpm install
+nvm install
+nvm use
+npm install --global pnpm@12.31.0
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-## PostgreSQL
+## Workspace
 
-Start the local database:
+The Next.js app lives in `apps/web`. Reusable code lives in `packages/`
+and shared tooling lives in `configs/`. Keep shared versions in the pnpm
+catalog. Use `pnpm check:types --filter=web`, `pnpm test --filter=web`,
+`pnpm harness:check` and `pnpm build`. See the [contributor guides](docs/index.md).
 
-```bash
-cp .env.example .env
-docker compose up -d
-```
+## Local storage
 
-Create the app env file:
+Open `/ledger` or `/calendar`. The server creates each file on first save.
 
-```bash
-cp apps/web/.env.example apps/web/.env.local
-```
+- `apps/web/storage/local/household-ledger.json`
+- `apps/web/storage/local/household-calendar.json`
 
-Use the same local PostgreSQL password in root `.env` and `apps/web/.env.local`.
-
-Open psql:
-
-```bash
-docker exec -it wangbanghouse-postgres psql -U wangbanghouse -d wangbanghouse
-```
-
-Check container health:
-
-```bash
-docker compose ps
-```
-
-Migration SQL files live in `database/migrations`.
-
-Apply migrations and prepare the local development database:
-
-```bash
-pnpm db:setup
-```
-
-This creates or updates `apps/web/.env.local` with the database connection.
+These files are ignored by Git. Back them up separately. Use one server process
+per storage directory. The calendar uses built-in holidays when the optional
+`KASI_SPECIAL_DAY_SERVICE_KEY` is unavailable.

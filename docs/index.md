@@ -12,13 +12,19 @@ This directory is the durable knowledge base for agents and contributors.
 - [Security](SECURITY.md)
 - [Quality score](QUALITY_SCORE.md)
 
+## Contributing
+
+- [Commit convention](commit-convention.md)
+- [Testing](testing.md)
+- [Linting](linting.md)
+- [Comments](comments.md)
+
 ## Product
 
 - [Product specs](product-specs/index.md)
 - [Household Ledger MVP](product-specs/household-ledger.md)
 - [Household Calendar MVP](product-specs/household-calendar.md)
 - [Household home dashboard MVP (planned)](product-specs/household-dashboard.md)
-- [Wedding planning MVP](product-specs/wedding-planning.md)
 
 ## Planning
 
@@ -26,10 +32,6 @@ This directory is the durable knowledge base for agents and contributors.
 - [Active plans](exec-plans/active/README.md)
 - [Completed plans](exec-plans/completed/README.md)
 - [Technical debt tracker](exec-plans/tech-debt-tracker.md)
-
-## Generated References
-
-- [Database schema](generated/db-schema.md)
 
 ## AI Harness
 

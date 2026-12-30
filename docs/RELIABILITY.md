@@ -12,13 +12,8 @@
 
 ## Runtime Dependencies
 
-The Household Ledger, Household Calendar, and Wedding areas require only a
-writable `apps/web/storage/local` directory. Their initial JSON files and
-Wedding contract directory are created on the first write. No database or
-environment setup is required for these product flows.
-
-PostgreSQL migrations and development scripts remain in the repository for
-future server-backed work, but they are outside the current runtime path.
+The ledger and calendar create JSON files on first write under the writable
+`apps/web/storage/local` directory. Both run without environment setup.
 
 ## Agent Verification Expectations
 
@@ -31,11 +26,6 @@ Agents should report:
 - Whether `pnpm verify:build` was run separately for production-build-sensitive changes.
 
 ## Known Gaps
-
-`scripts/smoke/wedding-dashboard.mjs` verifies that a newly saved schedule
-appears in both the API and Dashboard HTML. Run it only against an isolated
-production app with disposable local storage, passing the loopback URL as its
-first argument. It creates and deletes one test schedule.
 
 - No checked-in browser automation for route smoke tests.
 - No local observability stack for agent-readable logs, metrics, or traces.

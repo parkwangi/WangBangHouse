@@ -7,8 +7,7 @@ Status: implementation complete; awaiting user review before archival.
 - Repository tests: 8 passed across 3 files.
 - Web tests: 12 passed across 4 files.
 - Typecheck, ESLint, and Oxlint passed.
-- Production build passed; the pre-existing Wedding contract file tracing
-  warning remains.
+- Production build passed.
 - Manual read-only check: `/calendar` and `/api/calendar?month=2026-08`
   returned HTTP 200 with the expected empty state and default categories.
 - The read-only checks did not create `household-calendar.json`.
@@ -34,8 +33,7 @@ In scope:
 Out of scope:
 
 - Repeating schedules, reminders, notifications, multi-day ranges, attendees,
-  external calendar sync, and PostgreSQL.
-- Wedding Plan migration or integration.
+  and external calendar sync.
 
 ## Acceptance Criteria
 
@@ -55,7 +53,6 @@ Out of scope:
 
 ## Decision Log
 
-- 2026-08-26: The Household Calendar is a general household feature, separate
-  from the Wedding Plan.
+- 2026-08-26: The Household Calendar is a general household feature.
 - 2026-08-26: The first Schedule Item is single-day and may have an optional
   start and end time. Repetition and reminders remain outside the MVP.

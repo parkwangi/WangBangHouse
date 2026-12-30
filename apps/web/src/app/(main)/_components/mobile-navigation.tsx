@@ -2,27 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  CalendarDays,
-  ClipboardList,
-  LayoutDashboard,
-  ReceiptText,
-  WalletCards,
-} from 'lucide-react';
+import { CalendarDays, ReceiptText } from 'lucide-react';
 
 const items = [
   { title: '가계부', href: '/ledger', icon: ReceiptText },
   { title: '일정', href: '/calendar', icon: CalendarDays },
-  { title: '홈', href: '/wedding/dashboard', icon: LayoutDashboard },
-  { title: '준비', href: '/wedding/plan', icon: ClipboardList },
-  { title: '예산', href: '/wedding/budget', icon: WalletCards },
 ];
 
 export function MobileNavigation() {
   const pathname = usePathname();
 
   return (
-    <nav className="border-border bg-background fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-5 border-t md:hidden">
+    <nav className="border-border bg-background fixed inset-x-0 bottom-0 z-40 grid h-16 grid-cols-2 border-t md:hidden">
       {items.map((item) => {
         const active = pathname === item.href;
 

@@ -7,40 +7,32 @@
     "./household/calendar": "./src/household/calendar/index.ts",
     "./household/calendar/file-repository": "./src/household/calendar/file-repository.ts",
     "./household/ledger": "./src/household/ledger/index.ts",
-    "./household/ledger/file-repository": "./src/household/ledger/file-repository.ts",
-    "./wedding/budget": "./src/wedding/budget/index.ts",
-    "./wedding/budget/contracts": "./src/wedding/budget/contracts.ts",
-    "./wedding/file-repository": "./src/wedding/file-repository.ts",
-    "./wedding/dashboard": "./src/wedding/dashboard/index.ts",
-    "./wedding/plan": "./src/wedding/plan/index.ts"
+    "./household/ledger/file-repository": "./src/household/ledger/file-repository.ts"
   },
   "scripts": {
-    "format": "prettier --write .",
+    "check:types": "tsc --noEmit",
+    "format": "prettier --write . --ignore-path ../../.prettierignore --ignore-path ../../.gitignore",
     "lint": "CI=true eslint --flag unstable_native_nodejs_ts_config",
     "lint:fix": "CI=true eslint --fix --flag unstable_native_nodejs_ts_config",
     "lint:ox": "oxlint --deny-warnings",
     "lint:ox:fix": "oxlint --fix",
-    "test": "vitest --passWithNoTests",
-    "typecheck": "tsc --noEmit"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@repo/api": "workspace:*",
-    "@repo/constants": "workspace:*",
-    "@repo/env": "workspace:*",
-    "pg": "^8.22.0",
     "server-only": "^0.0.1",
-    "zod": "^4.4.3"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@repo/eslint-config": "workspace:*",
     "@repo/oxlint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
-    "@types/node": "latest",
-    "@types/pg": "^8.20.0",
+    "@repo/vitest-config": "workspace:*",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",
-    "vitest": "^4.1.9"
+    "vitest": "catalog:"
   }
 }

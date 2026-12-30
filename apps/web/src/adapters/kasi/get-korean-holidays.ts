@@ -68,10 +68,8 @@ function expandHolidayDates(holiday: {
 }): KoreanHoliday[] {
   const dates: KoreanHoliday[] = [];
   const dayMilliseconds = 24 * 60 * 60 * 1000;
-  const startTimestamp =
-    holiday.start.getTime() - (holiday.name === '설날' ? dayMilliseconds : 0);
-  const endTimestamp =
-    holiday.end.getTime() - (holiday.name === '설날' ? dayMilliseconds : 0);
+  const startTimestamp = holiday.start.getTime();
+  const endTimestamp = holiday.end.getTime();
 
   for (
     let timestamp = startTimestamp;

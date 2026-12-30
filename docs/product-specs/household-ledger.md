@@ -2,9 +2,7 @@
 
 ## Purpose
 
-The Household Ledger records one household's general income and expenses. It is
-separate from the Wedding Budget Ledger, which tracks contracted,
-and paid wedding purchases.
+The Household Ledger records one household's general income and expenses.
 
 ## Product Scope
 
@@ -60,5 +58,4 @@ currently selected calendar date.
 
 File-backed storage is for local use on one computer. It does not provide
 cross-device access, multi-process coordination, remote backup, or durable
-serverless deployment. A later PostgreSQL adapter may replace it behind the
-repository module without changing the page contract.
+serverless deployment.

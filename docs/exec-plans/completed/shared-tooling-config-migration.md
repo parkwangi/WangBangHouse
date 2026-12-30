@@ -5,14 +5,14 @@ Status: Completed on 2026-07-30.
 ## Goal
 
 Adopt the reusable development-tool configuration patterns from
-`mms-frontend` while keeping WangBangHouse's package layout and wedding UI
+`mms-frontend` while keeping WangBangHouse's package layout and UI
 theme stable.
 
 ## Scope
 
 In scope:
 
-- Shared ESLint presets under `packages/configs/eslint-config`
+- Shared ESLint presets under `configs/eslint`
 - Shared Oxlint and type-aware tsgolint presets
 - Shared Prettier plugins and import ordering
 - Shared Tailwind v4 CSS package while preserving existing semantic tokens
@@ -37,7 +37,7 @@ Out of scope:
 
 ## Constraints
 
-- Keep configuration packages under `packages/configs` as documented in
+- Keep configuration packages under `configs` as documented in
   `AGENTS.md`.
 - Preserve the existing shadcn `new-york`/Radix semantic token contract.
 - Do not copy MMS environment restrictions or project-specific rule overrides.
