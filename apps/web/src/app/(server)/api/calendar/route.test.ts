@@ -66,18 +66,36 @@ describe('/api/calendar', () => {
     expect(mocks.createScheduleItem).not.toHaveBeenCalled();
   });
 
+  it('rejects reversed date ranges on create and update', async () => {
+    const invalid = {
+      ...item,
+      endsOn: '2026-08-25',
+      endTime: undefined,
+      memo: undefined,
+    };
+    expect((await POST(jsonRequest('POST', invalid))).status).toBe(400);
+    expect((await PUT(jsonRequest('PUT', invalid))).status).toBe(400);
+    expect(mocks.createScheduleItem).not.toHaveBeenCalled();
+    expect(mocks.updateScheduleItem).not.toHaveBeenCalled();
+  });
+
   it('creates a validated schedule item', async () => {
     const response = await POST(
       jsonRequest('POST', {
         scheduledOn: '2026-08-26',
         startTime: '10:00',
+        endsOn: '2026-08-28',
         owner: 'wang',
         title: '은행 방문',
       }),
     );
     expect(response.status).toBe(200);
     expect(mocks.createScheduleItem).toHaveBeenCalledWith(
-      expect.objectContaining({ title: '은행 방문', owner: 'wang' }),
+      expect.objectContaining({
+        title: '은행 방문',
+        owner: 'wang',
+        endsOn: '2026-08-28',
+      }),
     );
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/calendar');
   });

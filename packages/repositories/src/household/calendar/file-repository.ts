@@ -12,6 +12,7 @@ import { householdScheduleItemSchema } from '@repo/api/household/calendar/schema
 
 interface ScheduleItemValues {
   scheduledOn: string;
+  endsOn?: string;
   startTime?: string;
   endTime?: string;
   owner: HouseholdScheduleItem['owner'];
@@ -43,7 +44,11 @@ export function createFileCalendarRepository({
   ): Promise<HouseholdCalendarPageData> {
     const file = await readCalendarFile(filePath);
     const items = file.items
-      .filter((item) => item.scheduledOn.startsWith(`${month}-`))
+      .filter(
+        (item) =>
+          item.scheduledOn.slice(0, 7) <= month &&
+          (item.endsOn ?? item.scheduledOn).slice(0, 7) >= month,
+      )
       .sort(compareItems);
 
     return {
@@ -58,6 +63,7 @@ export function createFileCalendarRepository({
       const item: HouseholdScheduleItem = {
         id: createId(),
         ...values,
+        endsOn: values.endsOn ?? values.scheduledOn,
         startTime: values.startTime ?? null,
         endTime: values.endTime ?? null,
         memo: values.memo ?? null,
@@ -78,6 +84,7 @@ export function createFileCalendarRepository({
       const item: HouseholdScheduleItem = {
         ...current,
         ...values,
+        endsOn: values.endsOn ?? values.scheduledOn,
         startTime: values.startTime ?? null,
         endTime: values.endTime ?? null,
         memo: values.memo ?? null,

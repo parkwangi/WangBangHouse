@@ -6,15 +6,18 @@ The Household Calendar records general family appointments and everyday plans.
 
 ## Schedule Item
 
-Each Schedule Item records a date, title, owner, optional start and end time,
-and optional memo. The first MVP supports one date per item.
+Each Schedule Item records an inclusive date range, title, owner, optional start and end time,
+and optional memo. Missing end dates default to the start date. Each month lists
+overlapping items once. Every covered date opens the same record for edits or
+deletion. Start and end times refer to the first and last days respectively.
 Choosing 하루 종일 hides both time fields and saves the item without times.
 Timed entries require a start time in the form. The end time is optional.
 
 ## Monthly View
 
 The page opens to the current Korean month and date. A monthly calendar shows up
-to two item summaries per day. Selecting a date reveals all items for that day
+to two rows of events. Multi-day items use one continuous bar per week,
+clipped at month boundaries. Each day shows its own overflow count. Selecting a date reveals all items for that day
 and makes it the default date for a new item.
 
 Saturdays are blue. Sundays and Korean public holidays are red, and available
@@ -31,4 +34,4 @@ write omits obsolete category fields.
 ## Persistence Limits
 
 The local JSON adapter is intended for one computer. Repetition, reminders,
-notifications, multi-day ranges, attendees, and external calendar synchronization are outside the first MVP.
+notifications, attendees, and external calendar synchronization are outside the first MVP.

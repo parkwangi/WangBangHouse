@@ -18,6 +18,29 @@ afterEach(async () => {
 });
 
 describe('file Household Calendar repository', () => {
+  it('lists a range once in each overlapping month and removes stale dates on edit', async () => {
+    const repository = createFileCalendarRepository({
+      filePath: await createFilePath(),
+    });
+    const trip = await repository.createItem({
+      scheduledOn: '2026-12-31',
+      endsOn: '2027-02-01',
+      title: '여행',
+      owner: 'shared',
+    });
+    for (const month of ['2026-12', '2027-01', '2027-02']) {
+      expect((await repository.getPageData(month)).items).toEqual([trip]);
+    }
+    expect((await repository.getPageData('2027-03')).items).toEqual([]);
+    await repository.updateItem({
+      id: trip.id,
+      scheduledOn: trip.scheduledOn,
+      title: trip.title,
+      owner: trip.owner,
+    });
+    expect((await repository.getPageData('2027-01')).items).toEqual([]);
+  });
+
   it('persists and orders schedule items for the selected month', async () => {
     const filePath = await createFilePath();
     let id = 0;

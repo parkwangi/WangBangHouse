@@ -40,7 +40,12 @@ import { householdCalendarApi } from '~/api/client/calendar';
 import { getApiErrorMessage } from '~/api/error';
 import { ownerOrder, scheduleOwners } from './schedule-owners';
 
-type TextFieldName = 'scheduledOn' | 'startTime' | 'endTime' | 'title';
+type TextFieldName =
+  | 'scheduledOn'
+  | 'endsOn'
+  | 'startTime'
+  | 'endTime'
+  | 'title';
 
 interface ScheduleItemDialogProps {
   item?: HouseholdScheduleItem;
@@ -129,7 +134,7 @@ export function ScheduleItemDialog({
         <DialogHeader>
           <DialogTitle>{editing ? '일정 수정' : '일정 추가'}</DialogTitle>
           <DialogDescription>
-            한 날짜의 생활 일정을 기록합니다.
+            하루 일정은 시작일과 종료일을 같게 두세요.
           </DialogDescription>
         </DialogHeader>
         <FormProvider {...form}>
@@ -138,15 +143,21 @@ export function ScheduleItemDialog({
             onSubmit={form.handleSubmit(onSubmit)}
           >
             <FieldGroup className="gap-5">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-5">
                 <ScheduleTextField
                   name="scheduledOn"
-                  label="날짜"
+                  label="시작일"
                   type="date"
                   disabled={isPending}
                 />
-                <OwnerField disabled={isPending} />
+                <ScheduleTextField
+                  name="endsOn"
+                  label="종료일"
+                  type="date"
+                  disabled={isPending}
+                />
               </div>
+              <OwnerField disabled={isPending} />
               <ScheduleTextField
                 name="title"
                 label="일정 제목"
@@ -166,7 +177,7 @@ export function ScheduleItemDialog({
                 하루 종일
               </label>
               {!allDay && (
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-5">
                   <ScheduleTextField
                     name="startTime"
                     label="시작 시간"
@@ -243,7 +254,8 @@ function ScheduleTextField({
   label: string;
   disabled: boolean;
 }) {
-  const { control } = useFormContext<CreateHouseholdScheduleItemFormInput>();
+  const { control, getValues, setValue } =
+    useFormContext<CreateHouseholdScheduleItemFormInput>();
   const { field, fieldState } = useController({ control, name });
   const value = typeof field.value === 'string' ? field.value : '';
   return (
@@ -253,6 +265,16 @@ function ScheduleTextField({
         id={`schedule-${name}`}
         {...field}
         {...inputProps}
+        onChange={(event) => {
+          const next = event.target.value;
+          if (name === 'scheduledOn' && next) {
+            const end = getValues('endsOn');
+            if (!end || end === value || end < next) {
+              setValue('endsOn', next, { shouldValidate: true });
+            }
+          }
+          field.onChange(event);
+        }}
         value={value}
         disabled={disabled}
         aria-invalid={fieldState.invalid}
@@ -289,6 +311,7 @@ function getDefaultValues(
 ): CreateHouseholdScheduleItemFormInput {
   return {
     scheduledOn: item?.scheduledOn ?? defaultScheduledOn,
+    endsOn: item?.endsOn ?? item?.scheduledOn ?? defaultScheduledOn,
     startTime: item?.startTime ?? '',
     endTime: item?.endTime ?? '',
     owner: item?.owner ?? 'shared',

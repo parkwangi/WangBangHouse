@@ -69,8 +69,11 @@ export function DeleteScheduleItemDialog({
         <DialogHeader>
           <DialogTitle>일정을 삭제할까요?</DialogTitle>
           <DialogDescription>
-            “{item.title}” 일정이 로컬 저장 파일에서 삭제됩니다. 이 작업은
-            되돌릴 수 없습니다.
+            “{item.title}”{' '}
+            {item.endsOn && item.endsOn !== item.scheduledOn
+              ? `일정 전체(${item.scheduledOn} ~ ${item.endsOn})가 삭제됩니다.`
+              : '일정이 삭제됩니다.'}{' '}
+            이 작업은 되돌릴 수 없습니다.
           </DialogDescription>
         </DialogHeader>
         {message ? <FieldError>{message}</FieldError> : null}

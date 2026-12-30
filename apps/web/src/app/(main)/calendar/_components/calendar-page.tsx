@@ -21,8 +21,10 @@ import {
 } from '@repo/ui/components/card';
 import { cn } from '@repo/ui/lib/utils';
 
+import type { ScheduleDay } from './schedule-layout';
 import { DeleteScheduleItemDialog } from './delete-schedule-item-dialog';
 import { ScheduleItemDialog } from './schedule-item-dialog';
+import { layoutMonth } from './schedule-layout';
 import { ownerOrder, scheduleOwners } from './schedule-owners';
 
 const weekdayLabels = ['일', '월', '화', '수', '목', '금', '토'];
@@ -43,12 +45,12 @@ export function HouseholdCalendarPage({
   const [selectedDate, setSelectedDate] = useState(() =>
     getInitialSelectedDate(data),
   );
-  const itemsByDate = useMemo(() => groupItemsByDate(data.items), [data.items]);
+  const daysByDate = useMemo(() => layoutMonth(data), [data]);
   const holidaysByDate = useMemo(
     () => new Map(holidays.map((holiday) => [holiday.date, holiday])),
     [holidays],
   );
-  const selectedItems = itemsByDate.get(selectedDate) ?? [];
+  const selectedItems = daysByDate.get(selectedDate)?.items ?? [];
 
   return (
     <main className="p-4 md:p-6">
@@ -144,10 +146,10 @@ export function HouseholdCalendarPage({
                   month_grid: 'w-full table-fixed',
                   weekday:
                     'h-8 text-xs first:text-calendar-holiday last:text-calendar-saturday sm:text-sm',
-                  week: 'flex w-full',
-                  day: 'border-border -ml-px -mt-px h-24 flex-1 border sm:h-28 lg:h-32',
+                  week: 'mt-0 flex w-full',
+                  day: 'outline-border h-26 min-w-0 flex-1 outline-1 -outline-offset-1 sm:h-28 lg:h-32',
                   day_button:
-                    '!flex h-full w-full !flex-col !items-start !justify-start gap-1 rounded-none p-1.5 text-left font-normal sm:p-2',
+                    'relative !flex h-full w-full !flex-col !items-start !justify-start gap-0 rounded-none p-1.5 text-left font-normal sm:p-2',
                   selected:
                     '!bg-accent !text-foreground !ring-2 !ring-inset !ring-primary hover:!bg-accent hover:!text-foreground focus:!bg-accent focus:!text-foreground',
                 }}
@@ -155,7 +157,7 @@ export function HouseholdCalendarPage({
                   DayButton: (props) => (
                     <ScheduleCalendarDayButton
                       {...props}
-                      itemsByDate={itemsByDate}
+                      daysByDate={daysByDate}
                       holidaysByDate={holidaysByDate}
                     />
                   ),
@@ -173,16 +175,16 @@ export function HouseholdCalendarPage({
 function ScheduleCalendarDayButton({
   day,
   children,
-  itemsByDate,
+  daysByDate,
   holidaysByDate,
   className,
   ...props
 }: CalendarDayButtonProps & {
-  itemsByDate: Map<string, HouseholdScheduleItem[]>;
+  daysByDate: Map<string, ScheduleDay>;
   holidaysByDate: Map<string, { date: string; name: string }>;
 }) {
   const dateKey = formatDateKey(day.date);
-  const items = itemsByDate.get(dateKey) ?? [];
+  const schedule = daysByDate.get(dateKey);
   const holiday = holidaysByDate.get(dateKey);
   const dayOfWeek = day.date.getDay();
   return (
@@ -191,6 +193,14 @@ function ScheduleCalendarDayButton({
       type="button"
       className={cn(className)}
       {...props}
+      aria-label={[
+        props['aria-label'],
+        ...(schedule?.items ?? []).map(
+          (item) => `${scheduleOwners[item.owner].label} ${item.title}`,
+        ),
+      ]
+        .filter(Boolean)
+        .join(', ')}
     >
       <span
         className={cn(
@@ -208,30 +218,34 @@ function ScheduleCalendarDayButton({
           {holiday.name}
         </span>
       ) : null}
-      {items.length > 0 ? (
-        <span className="flex w-full flex-col gap-1 overflow-hidden">
-          {items.slice(0, 2).map((item) => (
-            <span
-              key={item.id}
-              className={cn(
-                'block w-full truncate rounded-sm px-1 py-0.5 text-[10px] font-medium sm:text-xs',
-                scheduleOwners[item.owner].style,
-              )}
-            >
-              <span className="sr-only">
-                {scheduleOwners[item.owner].label}{' '}
-              </span>
-              {item.startTime ? `${item.startTime} ` : ''}
-              {item.title}
-            </span>
-          ))}
-          {items.length > 2 ? (
-            <span className="text-muted-foreground text-[10px] sm:text-xs">
-              +{items.length - 2}
-            </span>
-          ) : null}
+      {schedule?.bars.map(
+        ({ item, row, days, continuesBefore, continuesAfter }) => (
+          <span
+            key={item.id}
+            data-slot="schedule-bar"
+            aria-hidden="true"
+            className={cn(
+              'pointer-events-none absolute z-10 block truncate px-1 text-left text-[10px] leading-5 font-medium sm:px-1.5 sm:text-xs sm:leading-5',
+              !continuesBefore && 'rounded-l-md',
+              !continuesAfter && 'rounded-r-md',
+              scheduleOwners[item.owner].style,
+            )}
+            style={{
+              top: row === 0 ? '2.75rem' : '4.125rem',
+              left: continuesBefore ? 0 : 2,
+              width: `calc(${days * 100}% - ${(continuesBefore ? 0 : 2) + (continuesAfter ? 0 : 2)}px)`,
+            }}
+          >
+            {!continuesBefore && item.startTime ? `${item.startTime} ` : ''}
+            {item.title}
+          </span>
+        ),
+      )}
+      {schedule && schedule.hiddenCount > 0 && (
+        <span className="text-muted-foreground absolute bottom-0 left-1.5 text-[10px] leading-4 sm:text-xs">
+          +{schedule.hiddenCount}
         </span>
-      ) : null}
+      )}
     </button>
   );
 }
@@ -273,15 +287,9 @@ function SelectedDateCard({
                     >
                       {scheduleOwners[item.owner].label}
                     </Badge>
-                    {item.startTime ? (
-                      <span className="text-muted-foreground text-xs tabular-nums">
-                        {formatTimeRange(item)}
-                      </span>
-                    ) : (
-                      <span className="text-muted-foreground text-xs">
-                        종일
-                      </span>
-                    )}
+                    <span className="text-muted-foreground text-xs tabular-nums">
+                      {formatTimeRange(item)}
+                    </span>
                   </div>
                   <p className="truncate text-sm font-medium">{item.title}</p>
                   {item.memo ? (
@@ -303,21 +311,13 @@ function SelectedDateCard({
   );
 }
 
-function groupItemsByDate(items: HouseholdScheduleItem[]) {
-  const groups = new Map<string, HouseholdScheduleItem[]>();
-  for (const item of items)
-    groups.set(item.scheduledOn, [
-      ...(groups.get(item.scheduledOn) ?? []),
-      item,
-    ]);
-  return groups;
-}
 function getInitialSelectedDate(data: HouseholdCalendarPageData) {
   const today = new Date().toLocaleDateString('sv-SE', {
     timeZone: 'Asia/Seoul',
   });
   if (today.startsWith(`${data.month}-`)) return today;
-  return data.items[0]?.scheduledOn ?? `${data.month}-01`;
+  const first = data.items[0]?.scheduledOn;
+  return first?.startsWith(data.month) ? first : `${data.month}-01`;
 }
 function getAdjacentMonth(month: string, offset: number) {
   const [year, monthNumber] = month.split('-').map(Number);
@@ -353,6 +353,13 @@ function formatFullDate(date: string) {
   }).format(new Date(`${date}T00:00:00+09:00`));
 }
 function formatTimeRange(item: HouseholdScheduleItem) {
+  if (item.endsOn && item.endsOn !== item.scheduledOn) {
+    const start = item.startTime
+      ? `${item.scheduledOn} ${item.startTime}`
+      : item.scheduledOn;
+    const end = item.endTime ? `${item.endsOn} ${item.endTime}` : item.endsOn;
+    return `${start} ~ ${end}${item.startTime ? '' : ' · 종일'}`;
+  }
   return item.endTime
     ? `${item.startTime}–${item.endTime}`
     : (item.startTime ?? '종일');

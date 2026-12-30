@@ -16,8 +16,9 @@ const optionalTimeSchema = z.preprocess(
 
 export const scheduleOwnerSchema = z.enum(['shared', 'wang', 'yena']);
 
-export const createHouseholdScheduleItemSchema = z.object({
-  scheduledOn: z.iso.date({ error: '날짜를 확인해주세요.' }),
+const scheduleFields = z.object({
+  scheduledOn: z.iso.date({ error: '시작일을 확인해주세요.' }),
+  endsOn: z.iso.date({ error: '종료일을 확인해주세요.' }).optional(),
   startTime: optionalTimeSchema,
   endTime: optionalTimeSchema,
   owner: scheduleOwnerSchema,
@@ -32,10 +33,29 @@ export const createHouseholdScheduleItemSchema = z.object({
   ),
 });
 
-export const updateHouseholdScheduleItemSchema =
-  createHouseholdScheduleItemSchema.extend({
+export function isOrderedSchedule({
+  scheduledOn,
+  endsOn,
+}: {
+  scheduledOn: string;
+  endsOn?: string;
+}) {
+  return !endsOn || scheduledOn <= endsOn;
+}
+
+const dateError = {
+  path: ['endsOn'],
+  message: '종료일은 시작일보다 빠를 수 없어요.',
+};
+export const createHouseholdScheduleItemSchema = scheduleFields.refine(
+  isOrderedSchedule,
+  dateError,
+);
+export const updateHouseholdScheduleItemSchema = scheduleFields
+  .extend({
     id: z.uuid('수정할 일정을 확인해주세요.'),
-  });
+  })
+  .refine(isOrderedSchedule, dateError);
 
 export const deleteHouseholdScheduleItemSchema = z.object({
   id: z.uuid('삭제할 일정을 확인해주세요.'),
