@@ -15,6 +15,7 @@ const householdLedgerRepository = createFileLedgerRepository({
 
 export const {
   getPageData: getHouseholdLedgerPageData,
+  changeOption: changeHouseholdLedgerOption,
   createEntry: createHouseholdLedgerEntry,
   updateEntry: updateHouseholdLedgerEntry,
   deleteEntry: deleteHouseholdLedgerEntry,

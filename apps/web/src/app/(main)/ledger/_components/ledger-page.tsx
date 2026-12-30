@@ -32,6 +32,7 @@ import { cn } from '@repo/ui/lib/utils';
 import { BudgetUsage } from './budget-usage';
 import { LedgerEntryDialog } from './ledger-entry-dialog';
 import { LedgerEntryTable } from './ledger-entry-table';
+import { LedgerOptionsDialog } from './ledger-options-dialog';
 
 const weekdayLabels = ['일', '월', '화', '수', '목', '금', '토'];
 type LedgerView = 'calendar' | 'list';
@@ -116,7 +117,7 @@ export function HouseholdLedgerPage({
               disabled={Boolean(setupError)}
             />
           </div>
-          <div className="col-span-2 flex items-center justify-between gap-2 lg:ml-auto">
+          <div className="col-span-2 flex flex-wrap items-center justify-between gap-2 lg:ml-auto">
             <ToggleGroup
               type="single"
               value={view}
@@ -134,6 +135,10 @@ export function HouseholdLedgerPage({
                 목록
               </ToggleGroupItem>
             </ToggleGroup>
+            <LedgerOptionsDialog
+              options={data.categoryOptions}
+              disabled={Boolean(setupError)}
+            />
             {onLock && (
               <Button
                 variant="outline"
@@ -141,7 +146,7 @@ export function HouseholdLedgerPage({
                 onClick={onLock}
               >
                 <Lock />
-                잠그기
+                <span className="sr-only sm:not-sr-only">잠그기</span>
               </Button>
             )}
           </div>

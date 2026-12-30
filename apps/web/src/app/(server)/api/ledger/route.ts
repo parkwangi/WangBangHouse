@@ -6,10 +6,12 @@ import {
   createLedgerEntrySchema,
   deleteLedgerEntrySchema,
   ledgerMonthSchema,
+  ledgerOptionChangeSchema,
   updateLedgerEntrySchema,
 } from '@repo/validator/household/ledger';
 
 import {
+  changeLedgerOption,
   createLedgerEntry,
   deleteLedgerEntry,
   getLedgerPageData,
@@ -28,6 +30,28 @@ export async function GET(request: Request) {
     return NextResponse.json(await getLedgerPageData(parsed.data));
   } catch (error) {
     return serverError(error, '가계부를 불러오지 못했습니다.');
+  }
+}
+
+export async function PATCH(request: Request) {
+  if (
+    request.headers.get('content-type')?.split(';')[0] !== 'application/json' ||
+    request.headers.get('sec-fetch-site') === 'cross-site'
+  )
+    return NextResponse.json(
+      { ok: false, message: '허용되지 않은 요청입니다.' },
+      { status: 403 },
+    );
+  const parsed = ledgerOptionChangeSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (!parsed.success) return invalidInput(parsed.error);
+  try {
+    const result = await changeLedgerOption(parsed.data);
+    if (result.ok) revalidateLedger();
+    return NextResponse.json(result);
+  } catch (error) {
+    return serverError(error, '항목을 변경하지 못했습니다.');
   }
 }
 

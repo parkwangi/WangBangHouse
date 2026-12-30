@@ -26,9 +26,18 @@ Each Ledger Entry records:
 Entries can be created, edited, and deleted. Transfers, recurring entries,
 assets, liabilities, and imported bank transactions are outside the first MVP.
 
-Categories are selected from common income and expense options. A user can enter
-a new category when the defaults do not fit; once an entry uses that category,
-it remains available in the category list across months.
+## Categories and payment methods
+
+Each ledger keeps its own expense categories, income categories and payment
+methods across all months. The item manager adds, renames and removes choices.
+Renaming updates matching entries in the same group across months. Removing
+a choice preserves historical labels. Editing other fields on a historical
+entry leaves the removed choice out of the active list.
+
+An entry requires a category. Its payment method is optional. Both fields
+support adding a new choice during entry. Legacy files initialize their lists
+from built-in choices and existing entries on first write. Personal choices
+stay in the corresponding encrypted ledger and require its active session.
 
 ## Monthly View
 

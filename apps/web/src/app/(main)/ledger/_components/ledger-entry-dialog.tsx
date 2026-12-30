@@ -59,8 +59,6 @@ interface LedgerEntryDialogProps {
 
 type TextFieldName = 'occurredOn' | 'title' | 'amount';
 
-const customCategoryValue = '__custom_category__';
-
 export function LedgerEntryDialog({
   entry,
   defaultOccurredOn,
@@ -80,7 +78,6 @@ export function LedgerEntryDialog({
     defaultValues: getDefaultValues(entry, defaultOccurredOn),
   });
   const editing = Boolean(entry);
-  const entryType = useWatch({ control: form.control, name: 'type' });
 
   function changeOpen(nextOpen: boolean) {
     if (isPending) return;
@@ -163,15 +160,7 @@ export function LedgerEntryDialog({
                   type="date"
                   disabled={isPending}
                 />
-                <CategoryField
-                  key={entryType}
-                  options={
-                    entryType === 'income'
-                      ? categoryOptions.income
-                      : categoryOptions.expense
-                  }
-                  disabled={isPending}
-                />
+                <CategoryField options={categoryOptions} disabled={isPending} />
               </div>
               <LedgerTextField
                 name="title"
@@ -187,6 +176,12 @@ export function LedgerEntryDialog({
                 step={1}
                 inputMode="numeric"
                 placeholder="0"
+                disabled={isPending}
+              />
+              <OptionField
+                name="paymentMethod"
+                label="결제수단"
+                options={categoryOptions.payment}
                 disabled={isPending}
               />
               <MemoField disabled={isPending} />
@@ -226,66 +221,91 @@ function CategoryField({
   options,
   disabled,
 }: {
+  options: LedgerCategoryOptions;
+  disabled: boolean;
+}) {
+  const { control } = useFormContext<CreateLedgerEntryFormInput>();
+  const type = useWatch({ control, name: 'type' });
+  return (
+    <OptionField
+      key={type}
+      label="카테고리"
+      name="category"
+      options={options[type]}
+      disabled={disabled}
+    />
+  );
+}
+
+function OptionField({
+  name,
+  label,
+  options,
+  disabled,
+}: {
+  name: 'category' | 'paymentMethod';
+  label: string;
   options: string[];
   disabled: boolean;
 }) {
   const { control } = useFormContext<CreateLedgerEntryFormInput>();
-  const { field, fieldState } = useController({ control, name: 'category' });
+  const { field, fieldState } = useController({ control, name });
   const value = typeof field.value === 'string' ? field.value : '';
-  const [customMode, setCustomMode] = useState(
-    () => value.length > 0 && !options.includes(value),
-  );
-  const showCustomInput =
-    customMode || (value.length > 0 && !options.includes(value));
-
-  function selectCategory(nextValue: string) {
-    if (nextValue === customCategoryValue) {
-      setCustomMode(true);
-      field.onChange('');
-      return;
-    }
-
-    setCustomMode(false);
-    field.onChange(nextValue);
-  }
-
+  const [custom, setCustom] = useState(false);
+  const optional = name === 'paymentMethod';
+  const archived = value && !custom && !options.includes(value);
+  const id = `ledger-${name}`;
   return (
     <Field data-invalid={fieldState.invalid} data-disabled={disabled}>
-      <FieldLabel htmlFor="ledger-category">카테고리</FieldLabel>
+      <FieldLabel htmlFor={id}>
+        {label}
+        {optional ? ' (선택)' : ''}
+      </FieldLabel>
       <Select
-        value={showCustomInput ? customCategoryValue : value}
-        onValueChange={selectCategory}
+        value={
+          custom ? 'custom' : value ? `option:${value}` : optional ? 'none' : ''
+        }
+        onValueChange={(next) => {
+          setCustom(next === 'custom');
+          field.onChange(next.startsWith('option:') ? next.slice(7) : '');
+        }}
         disabled={disabled}
       >
         <SelectTrigger
-          id="ledger-category"
-          className="w-full"
+          id={id}
+          className="w-full min-w-0"
           aria-invalid={fieldState.invalid}
         >
-          <SelectValue placeholder="카테고리 선택" />
+          <SelectValue placeholder={`${label} 선택`} />
         </SelectTrigger>
         <SelectContent>
           <SelectGroup>
+            {optional && <SelectItem value="none">미지정</SelectItem>}
+            {archived && (
+              <SelectItem value={`option:${value}`}>
+                {value} (삭제됨)
+              </SelectItem>
+            )}
             {options.map((option) => (
-              <SelectItem key={option} value={option}>
+              <SelectItem key={option} value={`option:${option}`}>
                 {option}
               </SelectItem>
             ))}
-            <SelectItem value={customCategoryValue}>
-              새 카테고리 입력…
-            </SelectItem>
+            <SelectItem value="custom">새 {label} 입력…</SelectItem>
           </SelectGroup>
         </SelectContent>
       </Select>
-      {showCustomInput ? (
+      {custom && (
         <Input
           {...field}
           value={value}
-          placeholder="새 카테고리 이름"
+          maxLength={40}
+          aria-label={`새 ${label} 이름`}
+          placeholder={`새 ${label} 이름`}
           disabled={disabled}
           aria-invalid={fieldState.invalid}
         />
-      ) : null}
+      )}
       <FieldError errors={[fieldState.error]} />
     </Field>
   );
@@ -388,6 +408,7 @@ function getDefaultValues(
     type: entry?.type ?? 'expense',
     occurredOn: entry?.occurredOn ?? defaultOccurredOn,
     category: entry?.category ?? '',
+    paymentMethod: entry?.paymentMethod ?? '',
     title: entry?.title ?? '',
     amount: entry?.amount ?? '',
     memo: entry?.memo ?? '',

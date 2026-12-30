@@ -19,6 +19,28 @@ const amountSchema = z.preprocess(
     .max(Number.MAX_SAFE_INTEGER, '금액이 너무 큽니다.'),
 );
 
+export const ledgerOptionNameSchema = z
+  .string()
+  .trim()
+  .min(1, '이름을 입력해주세요.')
+  .max(40, '이름은 40자 이하로 입력해주세요.');
+const group = z.enum(['expense', 'income', 'payment']);
+export const ledgerOptionChangeSchema = z.discriminatedUnion('action', [
+  z.object({ action: z.literal('add'), group, name: ledgerOptionNameSchema }),
+  z.object({
+    action: z.literal('rename'),
+    group,
+    name: ledgerOptionNameSchema,
+    newName: ledgerOptionNameSchema,
+  }),
+  z.object({
+    action: z.literal('remove'),
+    group,
+    name: ledgerOptionNameSchema,
+  }),
+]);
+export type LedgerOptionChange = z.infer<typeof ledgerOptionChangeSchema>;
+
 export const createLedgerEntrySchema = z.object({
   type: ledgerEntryTypeSchema,
   occurredOn: z.iso.date({ error: '날짜를 확인해주세요.' }),
@@ -27,6 +49,10 @@ export const createLedgerEntrySchema = z.object({
     .trim()
     .min(1, '카테고리를 입력해주세요.')
     .max(40, '카테고리는 40자 이하로 입력해주세요.'),
+  paymentMethod: z.preprocess(
+    emptyToUndefined,
+    ledgerOptionNameSchema.optional(),
+  ),
   title: z
     .string()
     .trim()

@@ -2,9 +2,11 @@ import 'server-only';
 
 import type {
   CreateLedgerEntryInput,
+  LedgerOptionChange,
   UpdateLedgerEntryInput,
 } from '@repo/validator/household/ledger';
 import {
+  changeHouseholdLedgerOption,
   createHouseholdLedgerEntry,
   deleteHouseholdLedgerEntry,
   getHouseholdLedgerPageData,
@@ -13,6 +15,10 @@ import {
 
 export function getLedgerPageData(month: string) {
   return getHouseholdLedgerPageData(month);
+}
+
+export function changeLedgerOption(input: LedgerOptionChange) {
+  return changeHouseholdLedgerOption(input);
 }
 
 export function createLedgerEntry(input: CreateLedgerEntryInput) {

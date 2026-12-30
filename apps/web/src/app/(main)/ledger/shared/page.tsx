@@ -38,7 +38,7 @@ async function loadLedgerPageData(month: string): Promise<{
         month,
         entries: [],
         summary: { incomeAmount: 0, expenseAmount: 0, balanceAmount: 0 },
-        categoryOptions: { income: [], expense: [] },
+        categoryOptions: { income: [], expense: [], payment: [] },
       },
       setupError: await getApiErrorMessage(
         error,

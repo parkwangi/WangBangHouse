@@ -4,6 +4,7 @@ import ky from 'ky';
 import type {
   CreateLedgerEntryInput,
   LedgerAccess,
+  LedgerOptionChange,
   PrivateOwner,
   UpdateLedgerEntryInput,
 } from '@repo/validator/household/ledger';
@@ -11,11 +12,12 @@ import {
   createLedgerEntrySchema,
   deleteLedgerEntrySchema,
   ledgerMonthSchema,
+  ledgerOptionChangeSchema,
   updateLedgerEntrySchema,
 } from '@repo/validator/household/ledger';
 
 import type { ApiActionResult } from '../../common/action-result';
-import type { LedgerEntry } from './types';
+import type { LedgerCategoryOptions, LedgerEntry } from './types';
 import { householdLedgerPageDataSchema, ledgerSessionSchema } from './schema';
 
 export class HouseholdLedgerApi {
@@ -40,6 +42,15 @@ export class HouseholdLedgerApi {
       .json();
 
     return householdLedgerPageDataSchema.parse(result);
+  }
+
+  changeOption(input: LedgerOptionChange) {
+    return this.client
+      .patch(this.url, {
+        json: ledgerOptionChangeSchema.parse(input),
+        retry: 0,
+      })
+      .json<ApiActionResult<LedgerCategoryOptions>>();
   }
 
   createEntry(input: CreateLedgerEntryInput) {

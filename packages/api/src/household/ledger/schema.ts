@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   ledgerEntryTypeSchema,
   ledgerMonthSchema,
+  ledgerOptionNameSchema,
 } from '@repo/validator/household/ledger';
 
 export const ledgerEntrySchema = z.object({
@@ -10,6 +11,7 @@ export const ledgerEntrySchema = z.object({
   type: ledgerEntryTypeSchema,
   occurredOn: z.iso.date(),
   category: z.string(),
+  paymentMethod: ledgerOptionNameSchema.optional(),
   title: z.string(),
   amount: z.number().int().positive(),
   memo: z.string().nullable(),
@@ -23,14 +25,20 @@ export const ledgerSummarySchema = z.object({
   balanceAmount: z.number(),
 });
 
+const optionList = z
+  .array(ledgerOptionNameSchema)
+  .refine((names) => new Set(names).size === names.length);
+export const ledgerOptionsSchema = z.object({
+  income: optionList,
+  expense: optionList,
+  payment: optionList,
+});
+
 export const householdLedgerPageDataSchema = z.object({
   month: ledgerMonthSchema,
   entries: z.array(ledgerEntrySchema),
   summary: ledgerSummarySchema,
-  categoryOptions: z.object({
-    income: z.array(z.string()),
-    expense: z.array(z.string()),
-  }),
+  categoryOptions: ledgerOptionsSchema,
 });
 
 export const ledgerSessionSchema = z.object({ token: z.string().min(1) });

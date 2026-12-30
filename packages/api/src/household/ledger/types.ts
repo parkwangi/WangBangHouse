@@ -5,6 +5,7 @@ export interface LedgerEntry {
   type: LedgerEntryType;
   occurredOn: string;
   category: string;
+  paymentMethod?: string;
   title: string;
   amount: number;
   memo: string | null;
@@ -19,6 +20,7 @@ export interface LedgerSummary {
 }
 
 export interface LedgerCategoryOptions {
+  payment: string[];
   income: string[];
   expense: string[];
 }
@@ -30,4 +32,7 @@ export interface HouseholdLedgerPageData {
   categoryOptions: LedgerCategoryOptions;
 }
 
-export type { PrivateOwner } from '@repo/validator/household/ledger';
+export type {
+  LedgerOptionChange,
+  PrivateOwner,
+} from '@repo/validator/household/ledger';

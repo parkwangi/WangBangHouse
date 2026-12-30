@@ -5,6 +5,7 @@ import {
   deleteLedgerEntrySchema,
   ledgerAccessSchema,
   ledgerMonthSchema,
+  ledgerOptionChangeSchema,
   privateOwnerSchema,
   updateLedgerEntrySchema,
 } from '@repo/validator/household/ledger';
@@ -34,9 +35,16 @@ async function handle(
         'application/json'
       )
         return invalid();
-      const input = ledgerAccessSchema.safeParse(
-        await request.json().catch(() => null),
-      );
+      const body: unknown = await request.json().catch(() => null);
+      const option = ledgerOptionChangeSchema.safeParse(body);
+      if (option.success) {
+        const ledger = access.authorize(auth);
+        if (!ledger) return locked();
+        return NextResponse.json(await ledger.changeOption(option.data), {
+          headers,
+        });
+      }
+      const input = ledgerAccessSchema.safeParse(body);
       if (!input.success) return invalid();
       const action = input.data;
       if (action.action === 'lock' || action.action === 'touch') {

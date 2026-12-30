@@ -1,14 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DELETE, GET, POST, PUT } from './route';
+import { DELETE, GET, PATCH, POST, PUT } from './route';
 
 const {
+  changeLedgerOption,
   createLedgerEntry,
   deleteLedgerEntry,
   getLedgerPageData,
   revalidatePath,
   updateLedgerEntry,
 } = vi.hoisted(() => ({
+  changeLedgerOption: vi.fn(),
   createLedgerEntry: vi.fn(),
   deleteLedgerEntry: vi.fn(),
   getLedgerPageData: vi.fn(),
@@ -18,6 +20,7 @@ const {
 
 vi.mock('next/cache', () => ({ revalidatePath }));
 vi.mock('~/application/household/ledger', () => ({
+  changeLedgerOption,
   createLedgerEntry,
   deleteLedgerEntry,
   getLedgerPageData,
@@ -50,8 +53,31 @@ describe('/api/ledger', () => {
         expenseAmount: 50_000,
         balanceAmount: -50_000,
       },
-      categoryOptions: { income: ['급여'], expense: ['식비'] },
+      categoryOptions: {
+        income: ['급여'],
+        expense: ['식비'],
+        payment: ['현금'],
+      },
     });
+  });
+
+  it('validates and trims option names before saving', async () => {
+    const payload = { group: 'payment', action: 'add', name: '  카드  ' };
+    changeLedgerOption.mockResolvedValue({ ok: true });
+    expect(
+      (await PATCH(jsonRequest('PATCH', { ...payload, name: '  ' }))).status,
+    ).toBe(400);
+    expect(
+      (await PATCH(jsonRequest('PATCH', { ...payload, group: 'unknown' })))
+        .status,
+    ).toBe(400);
+    expect(changeLedgerOption).not.toHaveBeenCalled();
+    expect((await PATCH(jsonRequest('PATCH', payload))).status).toBe(200);
+    expect(changeLedgerOption).toHaveBeenCalledWith({
+      ...payload,
+      name: '카드',
+    });
+    expect(revalidatePath).toHaveBeenCalledWith('/ledger/shared');
   });
 
   it('loads the requested month', async () => {

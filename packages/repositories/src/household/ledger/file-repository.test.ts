@@ -111,6 +111,100 @@ describe('file Household Ledger repository', () => {
     });
   });
 
+  it('imports legacy categories, renames across months and keeps removed labels on old records', async () => {
+    const filePath = await createFilePath();
+    const repo = createFileLedgerRepository({ filePath });
+    const base = {
+      category: '여행',
+      amount: 500,
+      type: 'expense' as const,
+      occurredOn: '2026-08-01',
+      title: '표',
+    };
+    const legacy = await repo.createEntry(base);
+    await writeFile(
+      filePath,
+      JSON.stringify({ version: 1, entries: [legacy] }),
+    );
+    expect(
+      (await repo.getPageData('2026-09')).categoryOptions.expense,
+    ).toContain('여행');
+    await repo.createEntry({ ...base, type: 'income' });
+    await repo.createEntry({
+      ...base,
+      occurredOn: '2026-09-01',
+      paymentMethod: '체크카드',
+    });
+    await repo.changeOption({
+      group: 'expense',
+      action: 'rename',
+      name: '여행',
+      newName: '휴가',
+    });
+    await repo.changeOption({
+      group: 'expense',
+      action: 'remove',
+      name: '휴가',
+    });
+    await repo.updateEntry({
+      ...base,
+      id: legacy.id,
+      category: '휴가',
+      title: '승차권',
+    });
+    const august = await repo.getPageData('2026-08');
+    expect(august.entries.find((e) => e.id === legacy.id)?.category).toBe(
+      '휴가',
+    );
+    expect(august.entries.find((e) => e.type === 'income')?.category).toBe(
+      '여행',
+    );
+    const september = await createFileLedgerRepository({
+      filePath,
+    }).getPageData('2026-09');
+    expect(september.categoryOptions.expense).not.toContain('휴가');
+    expect(september.entries[0]).toMatchObject({
+      category: '휴가',
+      paymentMethod: '체크카드',
+    });
+  });
+
+  it('manages payment methods, rejects duplicates and clears an optional payment', async () => {
+    const filePath = await createFilePath();
+    const repo = createFileLedgerRepository({ filePath });
+    const add = { group: 'payment', action: 'add', name: '가족카드' } as const;
+    const [a, b] = await Promise.all([
+      repo.changeOption(add),
+      repo.changeOption(add),
+    ]);
+    expect(a.ok).toBe(true);
+    expect(b.ok).toBe(false);
+    const values = {
+      category: '교통',
+      type: 'expense' as const,
+      title: '버스',
+      amount: 1500,
+      occurredOn: '2026-02-01',
+    };
+    const entry = await repo.createEntry({
+      ...values,
+      paymentMethod: add.name,
+    });
+    await repo.changeOption({ ...add, action: 'rename', newName: '교통카드' });
+    await repo.changeOption({
+      group: 'payment',
+      action: 'remove',
+      name: '교통카드',
+    });
+    const page = await repo.getPageData('2026-02');
+    expect(page.entries[0]?.paymentMethod).toBe('교통카드');
+    expect(page.categoryOptions.payment).not.toContain('교통카드');
+    await repo.updateEntry({ ...values, id: entry.id });
+    expect(
+      (await repo.getPageData('2026-02')).entries[0]?.paymentMethod,
+    ).toBeUndefined();
+  });
+
   it('reports corrupt storage instead of discarding it', async () => {
     const filePath = await createFilePath();
     await writeFile(filePath, '{not-json', 'utf8');

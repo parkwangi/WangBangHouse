@@ -134,6 +134,7 @@ export function LedgerEntryTable({
                     <span className="text-muted-foreground text-xs">
                       {showDate ? `${formatDate(entry.occurredOn)} · ` : ''}
                       {entry.category}
+                      {entry.paymentMethod && ` · ${entry.paymentMethod}`}
                     </span>
                   </div>
                   <CardTitle className="truncate">{entry.title}</CardTitle>
@@ -207,6 +208,18 @@ function createLedgerColumns({
           direction={column.getIsSorted()}
           onToggle={column.getToggleSortingHandler()}
         />
+      ),
+    },
+    {
+      accessorKey: 'paymentMethod',
+      header: '결제수단',
+      cell: ({ row }) => (
+        <span
+          className="block max-w-32 truncate"
+          title={row.original.paymentMethod}
+        >
+          {row.original.paymentMethod ?? '—'}
+        </span>
       ),
     },
     {

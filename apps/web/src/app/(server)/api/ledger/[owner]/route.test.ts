@@ -29,3 +29,20 @@ it('rejects an unknown owner and invalid setup credentials', async () => {
   ).toBe(404);
   expect((await PATCH(request, context)).status).toBe(400);
 });
+
+it('requires an unlocked session for option changes', async () => {
+  const response = await PATCH(
+    new Request('http://localhost/api/ledger/wang', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        action: 'add',
+        group: 'income',
+        name: '기타 수입',
+      }),
+    }),
+    context,
+  );
+  expect(response.status).toBe(401);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+});
