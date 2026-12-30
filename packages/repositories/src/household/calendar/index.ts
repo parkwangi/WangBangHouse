@@ -15,6 +15,7 @@ const householdCalendarRepository = createFileCalendarRepository({
 
 export const {
   getPageData: getHouseholdCalendarPageData,
+  getUpcoming: getUpcomingHouseholdSchedules,
   createItem: createHouseholdScheduleItem,
   updateItem: updateHouseholdScheduleItem,
   deleteItem: deleteHouseholdScheduleItem,

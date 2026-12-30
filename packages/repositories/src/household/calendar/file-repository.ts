@@ -57,6 +57,20 @@ export function createFileCalendarRepository({
     };
   }
 
+  async function getUpcoming(today: string, time: string, limit: number) {
+    const { items } = await readCalendarFile(filePath);
+    return items
+      .filter((item) => {
+        const end = item.endsOn ?? item.scheduledOn;
+        return (
+          end > today ||
+          (end === today && (!item.endTime || item.endTime > time))
+        );
+      })
+      .sort(compareItems)
+      .slice(0, limit);
+  }
+
   function createItem(values: ScheduleItemValues) {
     return mutate((file) => {
       const timestamp = now().toISOString();
@@ -117,7 +131,7 @@ export function createFileCalendarRepository({
     return operation;
   }
 
-  return { getPageData, createItem, updateItem, deleteItem };
+  return { getPageData, getUpcoming, createItem, updateItem, deleteItem };
 }
 
 async function readCalendarFile(filePath: string): Promise<CalendarFile> {

@@ -15,9 +15,12 @@ const optionalTimeSchema = z.preprocess(
 );
 
 export const scheduleOwnerSchema = z.enum(['shared', 'wang', 'yena']);
+export const scheduleDateSchema = z.iso.date({
+  error: '시작일을 확인해주세요.',
+});
 
 const scheduleFields = z.object({
-  scheduledOn: z.iso.date({ error: '시작일을 확인해주세요.' }),
+  scheduledOn: scheduleDateSchema,
   endsOn: z.iso.date({ error: '종료일을 확인해주세요.' }).optional(),
   startTime: optionalTimeSchema,
   endTime: optionalTimeSchema,

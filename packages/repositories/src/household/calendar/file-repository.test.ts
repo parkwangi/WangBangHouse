@@ -18,6 +18,37 @@ afterEach(async () => {
 });
 
 describe('file Household Calendar repository', () => {
+  it('shows ongoing and future events across months without finished events', async () => {
+    const repository = createFileCalendarRepository({
+      filePath: await createFilePath(),
+    });
+    const base = { scheduledOn: '2026-12-31', owner: 'shared' as const };
+    await repository.createItem({
+      ...base,
+      title: '지난 일정',
+      startTime: '08:00',
+      endTime: '09:00',
+    });
+    await repository.createItem({
+      ...base,
+      title: '새해',
+      scheduledOn: '2027-01-01',
+    });
+    await repository.createItem({
+      ...base,
+      title: '여행',
+      scheduledOn: '2026-12-30',
+      endsOn: '2027-01-02',
+    });
+    await repository.createItem({
+      ...base,
+      title: '약속',
+      scheduledOn: '2027-01-03',
+    });
+    const items = await repository.getUpcoming('2026-12-31', '09:00', 2);
+    expect(items.map((item) => item.title)).toEqual(['여행', '새해']);
+  });
+
   it('lists a range once in each overlapping month and removes stale dates on edit', async () => {
     const repository = createFileCalendarRepository({
       filePath: await createFilePath(),

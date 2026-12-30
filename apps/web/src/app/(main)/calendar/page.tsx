@@ -1,5 +1,8 @@
 import type { HouseholdCalendarPageData } from '@repo/api/household/calendar/types';
-import { householdCalendarMonthSchema } from '@repo/validator/household/calendar';
+import {
+  householdCalendarMonthSchema,
+  scheduleDateSchema,
+} from '@repo/validator/household/calendar';
 
 import { getApiErrorMessage } from '~/api/error';
 import { getCalendarViewData } from '~/application/household/calendar';
@@ -8,19 +11,30 @@ import { HouseholdCalendarPage } from './_components/calendar-page';
 export const dynamic = 'force-dynamic';
 
 interface CalendarPageProps {
-  searchParams: Promise<{ month?: string | string[] }>;
+  searchParams: Promise<{
+    month?: string | string[];
+    date?: string | string[];
+  }>;
 }
 
 export default async function CalendarPage({
   searchParams,
 }: CalendarPageProps) {
-  const requestedMonth = (await searchParams).month;
+  const { month: requestedMonth, date } = await searchParams;
+  const initialDate = scheduleDateSchema.safeParse(date).data;
   const parsedMonth = householdCalendarMonthSchema.safeParse(
     typeof requestedMonth === 'string' ? requestedMonth : undefined,
   );
-  const month = parsedMonth.success ? parsedMonth.data : getCurrentMonth();
+  const month =
+    initialDate?.slice(0, 7) ?? parsedMonth.data ?? getCurrentMonth();
   const result = await loadCalendarPageData(month);
-  return <HouseholdCalendarPage key={month} {...result} />;
+  return (
+    <HouseholdCalendarPage
+      key={initialDate ?? month}
+      initialDate={initialDate}
+      {...result}
+    />
+  );
 }
 
 async function loadCalendarPageData(month: string): Promise<{

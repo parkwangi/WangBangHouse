@@ -10,15 +10,17 @@ import { household } from './household';
 import { LedgerAvatar } from './ledger-avatar';
 
 export function LedgerLinks({
+  className,
   collapsed = false,
   onSelect,
 }: {
+  className?: string;
   collapsed?: boolean;
   onSelect?: () => void;
 }) {
   const pathname = usePathname();
   return (
-    <div className="flex flex-col gap-1">
+    <div className={cn('flex flex-col gap-1', className)}>
       {(['shared', 'wang', 'yena'] as const).map((owner) => {
         const href = `/ledger/${owner}`;
         const person = owner === 'shared' ? null : household[owner];

@@ -8,6 +8,7 @@ import {
   createHouseholdScheduleItem,
   deleteHouseholdScheduleItem,
   getHouseholdCalendarPageData,
+  getUpcomingHouseholdSchedules,
   updateHouseholdScheduleItem,
 } from '@repo/repositories/household/calendar';
 
@@ -18,6 +19,10 @@ import {
 
 export function getCalendarPageData(month: string) {
   return getHouseholdCalendarPageData(month);
+}
+
+export function getUpcomingSchedules(today: string, time: string) {
+  return getUpcomingHouseholdSchedules(today, time, 3);
 }
 
 export async function getCalendarViewData(month: string) {

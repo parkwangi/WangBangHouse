@@ -35,15 +35,17 @@ type CalendarDayButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function HouseholdCalendarPage({
   data,
+  initialDate,
   holidays,
   setupError,
 }: {
   data: HouseholdCalendarPageData;
+  initialDate?: string;
   holidays: { date: string; name: string }[];
   setupError: string | null;
 }) {
-  const [selectedDate, setSelectedDate] = useState(() =>
-    getInitialSelectedDate(data),
+  const [selectedDate, setSelectedDate] = useState(
+    () => initialDate ?? getInitialSelectedDate(data),
   );
   const daysByDate = useMemo(() => layoutMonth(data), [data]);
   const holidaysByDate = useMemo(

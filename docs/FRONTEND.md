@@ -24,7 +24,9 @@
 The general Household Ledger and Household Calendar live under
 `apps/web/src/app/(main)/ledger` and `apps/web/src/app/(main)/calendar`.
 
-The root shows shared totals and quick links. On desktop, the ledger and settings
+The root shows the shared balance against the monthly budget, income and expenses,
+the next three schedules including ongoing events, and ledger shortcuts.
+On desktop, the ledger and settings
 menus start open and collapse independently. The compact sidebar shows all
 links as icons and preserves each menu's state when expanded again.
 Mobile navigation opens a bottom sheet for each group. Member names and colors
